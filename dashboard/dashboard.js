@@ -547,6 +547,7 @@ function drawParts() {
         ...(get('agents.show') === 'limits' || state.computer === 'PC' ? [] : [branch()]),
         ...(get('agents.show') === 'limits' ? [] : [minutes('agents.clear', 'Finished sessions leave after', 'In minutes. They come back when they work again. 0 keeps them for as long as PhoneBox lists them.', 600)]),
         list('agents.hide', 'Leave out', 'Agents, accounts or limits by their names, with commas between them, such as Codex or Week')),
+      list('agents.quotaPages', 'Limits on pages of their own', 'Accounts, with commas between them, such as Claude, Antigravity. Each gets a page, with tabs to change between them'),
       ...asking()),
     section('Meetings',
       flick('meetings.enabled', 'Meetings', 'On Standby, with a popup before one starts. ' + (state.linux ? 'From the calendars in PhoneBox’s settings' : 'macOS asks for your calendars once'), drawParts),

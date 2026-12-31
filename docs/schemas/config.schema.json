@@ -315,6 +315,15 @@
           },
           "default": [],
           "description": "Agents, accounts or limits to leave out, by the names on the page, such as \"Codex\" or \"Week\"."
+        },
+        "quotaPages": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Accounts that get a page of their own for their limits, with tabs to change between them, such as \"Claude\". Also without the Agents page."
         }
       }
     },

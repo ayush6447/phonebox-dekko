@@ -20,7 +20,7 @@ const sheets = (() => {
       const item = Object.assign(inside(name, name), {
         at,
         goto: (page) => (page === PREFIX + PAGE ? settle(0, 380) : leaveFor(() => panel.goto(page))),
-        side: (step) => leaveFor(() => openPage(PAGES[(PAGES.indexOf(PAGE) + step + PAGES.length) % PAGES.length])),
+        side: (step) => leaveFor(() => openPage(STEPS[(STEPS.indexOf(PAGE) + step + STEPS.length) % STEPS.length])),
       });
       item.frame.className = 'layer';
       hosted.push(item);

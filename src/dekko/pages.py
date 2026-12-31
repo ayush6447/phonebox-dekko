@@ -13,6 +13,7 @@ from .computer import computer
 
 PAGES_DIR = Path(__file__).resolve().parents[2] / "pages"
 WORDS_DIR = PAGES_DIR / "words"      # one file for each language beside English: {our text: how it is said there}
+QUOTA = "quota-"      # and those of pages with the limits of one account
 MORE = "more-"      # how the names of further pages of tiles begin
 BUNDLED_FONT = "Dekko"      # Anek by Ek Type, under the Open Font License (pages/shared/anek-LICENSE.txt)
 FACE, PICTURE = "@font-face { font-family: Anek", ":root { --picture:"
@@ -74,6 +75,11 @@ INSIDE = {
     "music": (["music/page.css"], "music/page.html", ["shared/volume.js", "music/page.js"]),
     "agents": (["agents/page.css"], "agents/page.html", ["shared/agents.js", "agents/page.js"]),
 }
+
+
+def account_id(name):
+    """An account's name as PhoneBox writes its id: "Claude" is claude."""
+    return re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
 
 
 def script_json(value):
@@ -161,7 +167,7 @@ def build_layers(names, options, font, head="", said={}):
 
 def build_page(name, settings, layers, font=None, head="", said={}):
     """One page as HTML. `head` is put first; only the demo uses it."""
-    styles, body, scripts = PARTS["more" if name.startswith(MORE) else name]
+    styles, body, scripts = PARTS["more" if name.startswith(MORE) else "agents" if name.startswith(QUOTA) else name]
     if settings["stopwatch"]:
         after = scripts.index(AROUND_SCRIPTS[-1]) + 1
         styles, scripts = styles + TICKER[0], scripts[:after] + TICKER[1] + scripts[after:]
@@ -194,6 +200,7 @@ def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None):
         "theme": theme(config["theme"]),
         "behind": behind,
         "more": [MORE + page["id"] for page in apps["more"]],
+        "quotas": [QUOTA + account_id(name) for name in config["agents"]["quotaPages"]],
     }
     widest = max(max(4, (len(page[part]) + 1) // 2) if part == "grid" else len(page[part]) for page in (apps, *apps["more"]) for part in ("grid", "dock") if page[part])
     beside = None if config["tablet"]["beside"] == "none" else config["tablet"]["beside"]      # the other half of a tablet
@@ -207,9 +214,11 @@ def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None):
         "controls": {**shared, "hiddenControls": hidden_controls(config), "fahrenheit": fahrenheit.get("sensors", False)},
         "standby": {**shared, "meetings": config["meetings"]["enabled"], "quotes": quotes(config), "fahrenheit": fahrenheit.get("weather", False)},
     }
-    options.update({MORE + page["id"]: {**shared, "grid": page["grid"], "dock": apps["dock"] if page["dock"] is None else page["dock"], "widest": widest} for page in apps["more"]})
+    options.update({MORE + page["id"]: {**shared, "grid": page["grid"], "dock": apps["dock"] if page["dock"] is None else page["dock"], "widest": widest, "title": page["name"]} for page in apps["more"]})
+    alone = [{"id": account_id(name), "name": name} for name in config["agents"]["quotaPages"]]
+    options.update({QUOTA + one["id"]: {**options["agents"], "show": "limits", "account": one["id"], "accounts": alone} for one in alone})
     with_agents = config["agents"]["enabled"]
-    inside = {name: ["controls", "standby"] for name in ("stopwatch", "shortcuts", "music", "tasks", "agents", *shared["more"])}
+    inside = {name: ["controls", "standby"] for name in ("stopwatch", "shortcuts", "music", "tasks", "agents", *shared["more"], *(QUOTA + one["id"] for one in alone))}
     if beside:
         inside["shortcuts"] += ["tasks"] * with_tasks + ["music"] + ["agents"] * with_agents
         inside["music"] += ["tasks"] if with_tasks else []

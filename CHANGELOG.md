@@ -3,6 +3,7 @@
 ## Not released yet
 
 - **A font that comes with Dekko:** `"font": "Dekko"` is Anek. Nothing is loaded from Google for it
+- **A page for the limits of each AI account:** `agents.quotaPages`, such as `["Claude", "Antigravity"]`, with tabs to change between them. Nothing turns over by itself
 
 ## 1.30.0 (2026-12-31)
 

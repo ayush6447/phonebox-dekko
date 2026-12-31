@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from . import keys
 from .common import CONFIG_DIR, ME
 from .computer import computer
-from .pages import themes
+from .pages import account_id, themes
 
 CONFIG_FILE = CONFIG_DIR / "config.json"
 ICONS_DIR = CONFIG_DIR / "icons"
@@ -39,7 +39,7 @@ DEFAULTS = {
     "shortcuts": {"grid": [], "dock": [], "more": []},
     "stopwatch": {"enabled": False, "names": [], "lengths": [15, 25, 45, 60, 90], "goal": 0, "sound": True, "line": True, "tasks": True, "inbox": False},
     "tasks": {"enabled": False, "from": "todoist", "notes": None, "lists": [], "refresh": "pull"},
-    "agents": {"enabled": False, "show": "both", "count": "used", "branch": "auto", "clear": 0, "hide": []},
+    "agents": {"enabled": False, "show": "both", "count": "used", "branch": "auto", "clear": 0, "hide": [], "quotaPages": []},
     "meetings": {"enabled": False, "calendars": [], "minutesBefore": 2, "links": []},
     "recorder": {"enabled": False, "folder": "~/Movies", "microphone": True},
     "controls": {
@@ -108,6 +108,8 @@ def check(raw):
     _need(config["agents"]["branch"] in ("auto", "always", "never"), "agents.branch", 'must be "auto", "always" or "never"')
     _need(0 <= config["agents"]["clear"] <= 600, "agents.clear", "must be 0 (never) to 600 minutes")
     _need(_is_names(config["agents"]["hide"]), "agents.hide", "must be a list of names")
+    alone = config["agents"]["quotaPages"]
+    _need(_is_names(alone) and len(alone) <= 6 and all(map(account_id, alone)) and len(set(map(account_id, alone))) == len(alone), "agents.quotaPages", "must be a list of up to 6 different accounts, such as Claude")
     _need(0 <= config["meetings"]["minutesBefore"] <= 30, "meetings.minutesBefore", "must be 0 to 30")
     _need(_is_names(config["live"]["ignore"]), "live.ignore", "must be a list of names")
     _need(config["notifications"]["show"] in ("app", "title", "all"), "notifications.show", 'must be "app", "title" or "all"')

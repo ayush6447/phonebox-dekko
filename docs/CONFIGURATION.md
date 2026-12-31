@@ -189,6 +189,7 @@ The goal, the sound and these three can be changed on the phone, behind the thre
 | `agents.count` | `"used"` | A ring fills with what you have used. `"left"`: it empties to what is left |
 | `agents.branch` | `"auto"` | The Git branch a session works on, see below. `"always"`: on a Mac also for projects in Documents, Desktop, Downloads or on another disk. `"never"`: no branches |
 | `agents.clear` | `0` | Minutes after which a finished session leaves the page, up to 600. It comes back when it works again. What waits for you stays, and an error stays for at least a quarter of an hour. `0`: sessions stay for as long as PhoneBox lists them, which is up to three hours for OpenCode, also after you close it |
+| `agents.quotaPages` | `[]` | A page of its own for the limits of each of these accounts, with tabs to change between them: `["Claude", "Antigravity"]`. It needs no `agents.enabled` |
 | `agents.hide` | `[]` | What to leave out, by the names on the page: an agent or an account (`"Codex"`), or one kind of limit (`"Week"`) |
 
 PhoneBox finds the sessions and reads the limits, on your computer. Claude Code, Codex and Grok are there by themselves. **OpenCode, Cursor, Antigravity, Copilot, Kiro, Cline and others are off until you switch them on in PhoneBox:** Settings, General, such as *Show OpenCode sessions*. The limits of Claude and Codex are always there. Those of other providers are, while one of PhoneBox's own pages shows them. OpenCode Go needs its API key and a tick under *AI quotas*, too.

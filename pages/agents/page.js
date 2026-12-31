@@ -170,7 +170,8 @@ function accountNode({ account, limits, old }) {
     el('div', { class: 'rings' }, limits.map(limitNode)));
 }
 
-const shownAccounts = () => accounts.map((account) => ({
+const isOurs = ({ id, name }) => !CONFIG.account || [String(id).split('@')[0], String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')].includes(CONFIG.account);
+const shownAccounts = () => accounts.filter((one) => one && isOurs(one)).map((account) => ({
   account,
   limits: isHidden(account.id, account.name) ? [] : (account.limits || []).filter((limit) => !isHidden(limit.label, windowName(limit.label), windowNamed(limit.label, '5 hours', 'Week', 'Month'))),
   old: account.updatedAt && macNow() - account.updatedAt > STALE ? say('As of {} ago', longTime(macNow() - account.updatedAt)) : '',
@@ -181,6 +182,21 @@ function drawLimits(shown) {
   if (shown.length === 2) ['--first', '--second'].forEach((name, i) => limitsBox.style.setProperty(name, shown[i].limits.length + 'fr'));
   // drawn again when something in it reads differently: a minute may pass without that
   render(limitsBox, [Math.floor(macNow() / 60e3), shown], () => shown.map(accountNode));
+}
+
+// ---- the limits of one account on a page of its own: tabs instead of its name, and its plan at the end of their row
+
+const alone = (CONFIG.accounts || []).find((one) => one.id === CONFIG.account);
+const lookOf = (id) => agentLook([id.replace(/-/g, ''), id.split('-')[0]].find((name) => AGENTS[name]));
+if (alone) {
+  document.body.classList.add('alone');
+  $('tabs').append(...CONFIG.accounts.map(({ id, name }) => el('div', { class: 'tab' + (id === alone.id ? ' on' : ''), 'data-id': id, style: { '--tint': lookOf(id)[1] } }, glyph(lookOf(id)[2]), name)), el('span', { class: 'plan clip' }));
+  pressable($('tabs'), '.tab:not(.on)', { tap(node) { openPage('quota-' + node.dataset.id); } });
+}
+
+function drawPlan(shown) {
+  const [{ account, old } = {}] = shown.length === 1 ? shown : [];      // several logins say it on their cards
+  setText($('tabs').querySelector('.plan'), account ? old || [account.plan !== account.name && account.plan, account.extra].filter(Boolean).join(' · ') : '');
 }
 
 // ---- both
@@ -194,8 +210,9 @@ function draw() {
   page.toggle('no-limits', !shown.length);
   page.toggle('one-side', !some || !shown.length);
   // empty is only what the computer has said, never what it has not said yet
-  document.body.classList.toggle('empty', !some && !shown.length && (sessions || accounts) !== null);
-  const [title, words] = sessions && sessions.length ? [say('All quiet'), say('A session comes back when it works again or needs you.')] : [say('No agents yet'), say('Start Claude Code or Codex on the computer, and it shows up here.')];
+  document.body.classList.toggle('empty', !some && !shown.length && (alone ? accounts : sessions || accounts) !== null);
+  if (alone) drawPlan(shown);
+  const [title, words] = alone ? [say('Nothing from {} yet', alone.name), say('Its limits show up here once PhoneBox has read them.')] : sessions && sessions.length ? [say('All quiet'), say('A session comes back when it works again or needs you.')] : [say('No agents yet'), say('Start Claude Code or Codex on the computer, and it shows up here.')];
   setText($('nothing').querySelector('h1'), title);
   setText($('nothing').querySelector('p'), words);
   if (some) drawSessions(rows);

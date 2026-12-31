@@ -122,6 +122,17 @@ class Build(unittest.TestCase):
         for name, page in self.build().items():
             self.assertLess(len(page), 170_000, name)
 
+    def test_a_page_for_the_limits_of_each_account(self):
+        built = self.build(agents={"quotaPages": ["Claude", "Z.ai"]})
+        self.assertTrue({"quota-claude", "quota-z-ai"} <= set(built))
+        self.assertNotIn("agents", built, "it needs no page of agents")
+        self.assertIn('"account": "z-ai"', built["quota-z-ai"])
+        self.assertNotIn("quota-claude", self.build())
+        for wrong in (["Claude", "claude"], ["!"], "Claude", list("abcdefg")):
+            with self.assertRaises(config.ConfigError):
+                self.build(agents={"quotaPages": wrong})
+
+
     def test_the_other_half_of_a_tablet(self):
         inside = lambda page: set(re.findall(r'"(\w+)": {"css"', page)) or set(re.findall(r'"(\w+)":{"css"', page))
         built = self.build(tasks={"enabled": True})
