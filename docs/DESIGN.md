@@ -34,7 +34,7 @@ Dekko sits at the edge of your view while you work on something else. That decid
 
 ## Type
 
-The phone's own font: Roboto on Android, San Francisco on Apple devices. It is sharp, familiar, and needs no download. A Google font can be [switched on](CONFIGURATION.md#general).
+The phone's own font: Roboto on Android, San Francisco on Apple devices. It is sharp, familiar, and needs no download. `"Dekko"` is Anek, which is in the pages themselves, once in each. A Google font can be [switched on](CONFIGURATION.md#general).
 
 | | rem | px | weight | |
 |---|---|---|---|---|

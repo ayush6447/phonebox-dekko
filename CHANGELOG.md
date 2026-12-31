@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- **A font that comes with Dekko:** `"font": "Dekko"` is Anek. Nothing is loaded from Google for it
+
 ## 1.30.0 (2026-12-31)
 
 - **Allow or deny Claude Code and Codex on the phone.** They ask whether they may run something, and the command comes up on your old phone, over every page, with *Deny* and *Allow*. PhoneBox could do that all along, deep in its settings. Now there are two switches for it in `dekko settings`, under *AI agents*. It needs PhoneBox's Android app; with only an iPhone or iPad no question comes

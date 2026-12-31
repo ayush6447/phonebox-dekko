@@ -40,7 +40,7 @@
       ],
       "pattern": "^[A-Za-z0-9 ]{2,40}$",
       "default": null,
-      "description": "The name of a Google font, which the phone then loads from Google. null: the phone's own."
+      "description": "Dekko: Anek, which comes with Dekko. The name of a Google font, which the phone then loads from Google. null: the phone's own."
     },
     "theme": {
       "description": "The colours of every page. \"desktop\" follows the computer, on Windows and Linux only.",

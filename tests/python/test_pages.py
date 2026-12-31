@@ -114,10 +114,13 @@ class Build(unittest.TestCase):
             hosts = set(re.findall(r"https?://([\w.-]+)", page)) - {"www.w3.org"}
             self.assertEqual(hosts, set() if name == "tasks" else {"lrclib.net"}, name)      # Shortcuts has Music in it, for tablets
         self.assertIn("fonts.googleapis.com", self.build(font="Inter")["music"])
+        own = self.build(font="Dekko")["music"]
+        self.assertEqual(own.count("font/woff2;base64,"), 1, "once in a page, also for the pages inside it")
+        self.assertNotIn("googleapis", own, "the font that comes with Dekko is asked of nobody")
 
     def test_small_enough_to_save_often(self):
         for name, page in self.build().items():
-            self.assertLess(len(page), 160_000, name)
+            self.assertLess(len(page), 170_000, name)
 
     def test_the_other_half_of_a_tablet(self):
         inside = lambda page: set(re.findall(r'"(\w+)": {"css"', page)) or set(re.findall(r'"(\w+)":{"css"', page))

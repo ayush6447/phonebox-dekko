@@ -4,6 +4,7 @@ A page is plain files put together in order: styles, markup, then one script fun
 shared runtime and the page's own code. There is no build step beyond that, so what runs on the phone reads like the
 source.
 """
+import base64
 import json
 import re
 from pathlib import Path
@@ -13,6 +14,8 @@ from .computer import computer
 PAGES_DIR = Path(__file__).resolve().parents[2] / "pages"
 WORDS_DIR = PAGES_DIR / "words"      # one file for each language beside English: {our text: how it is said there}
 MORE = "more-"      # how the names of further pages of tiles begin
+BUNDLED_FONT = "Dekko"      # Anek by Ek Type, under the Open Font License (pages/shared/anek-LICENSE.txt)
+FACE, PICTURE = "@font-face { font-family: Anek", ":root { --picture:"
 SYSTEM_FONT = '-apple-system, "SF Pro Text", Roboto, system-ui, sans-serif'
 
 # what every page starts with. The pages inside another one get it once for all of them
@@ -116,10 +119,22 @@ def markup(name, said):
     return re.sub(r">(\s*)([^<>]*[^<>\s])(\s*)(?=<)", lambda match: ">" + match[1] + said.get(match[2], match[2]) + match[3], read(name))
 
 
+def bundled_data():
+    return "data:font/woff2;base64," + base64.b64encode((PAGES_DIR / "shared/anek.woff2").read_bytes()).decode()
+
+
+def bundled_face(address):
+    """As high as Roboto, for which the layouts were drawn. Its middle dot stands too close to the next word, so that one is the phone's own."""
+    return (f"{FACE}; src: url({address}) format('woff2'); font-weight: 400 700; font-stretch: 84% 100%; "
+            "unicode-range: U+0-B6, U+B8-10FFFF; ascent-override: 93%; descent-override: 24%; line-gap-override: 0%; }\n")
+
+
 def font_css(google_font):
     """The font list, and the stylesheet to load when the user picked a Google font (off by default)."""
     if not google_font:
         return "", SYSTEM_FONT
+    if google_font == BUNDLED_FONT:      # is in the page itself, so nobody is asked for it
+        return bundled_face(bundled_data()), f"Anek, {SYSTEM_FONT}"
     family = google_font.replace(" ", "+")
     link = f"@import url('https://fonts.googleapis.com/css2?family={family}:wght@400;500;600;700;800&display=swap');\n"
     return link, f'"{google_font}", {SYSTEM_FONT}'
@@ -138,7 +153,7 @@ def build_layers(names, options, font, head="", said={}):
     """The pages inside another one, in parts that inside.js puts together. The scripts they all start with it takes from the page around them."""
     return {
         "head": head,
-        "css": sheet(BASE_STYLES, font),
+        "css": sheet(BASE_STYLES, ("".join(line + "\n" for line in font[0].splitlines() if not line.startswith((FACE, PICTURE))), font[1])),      # inside.js takes the one that comes with Dekko from the page around them
         "pages": {name: {"css": sheet(INSIDE[name][0], ("", font[1])), "html": markup(INSIDE[name][1], said), "start": "\n".join(start(name, options[name])),
                          "js": "\n".join(script(part, said) for part in INSIDE[name][2])} for name in names},
     }

@@ -13,7 +13,7 @@ Everything is in `~/.config/dekko/config.json`, on Windows in `%APPDATA%\Dekko\c
 | `phonebox` | `"http://127.0.0.1:8765"` | PhoneBox's address on this computer. Others are refused |
 | `clock` | `"12h"` | or `"24h"` |
 | `locale` | `"en-GB"` | How dates are written, as a language tag. The words on the phone follow where [somebody has translated them](../pages/words): so far Brazilian Portuguese, `"pt-BR"`, and Chinese in simplified characters, `"zh-CN"` |
-| `font` | `null` | `null` uses the phone's own font. The name of a [Google font](https://fonts.google.com), such as `"Inter"`, makes the phone load it from Google |
+| `font` | `null` | `null` uses the phone's own font. `"Dekko"` is Anek by Ek Type, which is in the pages already. The name of a [Google font](https://fonts.google.com), such as `"Inter"`, makes the phone load it from Google |
 | `theme` | `"dekko"`, on Windows and Linux `"desktop"` | The colours of every page, see below |
 | `wallpaper` | `false`, on Linux `true` | What is behind every page but Music. `"phonebox"`: the picture you chose in PhoneBox. `true`, on Linux with `theme` `"desktop"`: your desktop's wallpaper. `false`: nothing. [More](#a-picture-behind-the-pages) |
 | `browsers` | `["Google Chrome"]`, on Windows and Linux `["default"]` | Your browsers, by the name of the app: Safari and those made from Chromium. The first one opens the sites that name no other. `"default"` is the desktop's own choice (not on a Mac) |
