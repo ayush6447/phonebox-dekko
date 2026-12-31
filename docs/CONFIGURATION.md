@@ -13,9 +13,9 @@ Everything is in `~/.config/dekko/config.json`, on Windows in `%APPDATA%\Dekko\c
 | `phonebox` | `"http://127.0.0.1:8765"` | PhoneBox's address on this computer. Others are refused |
 | `clock` | `"12h"` | or `"24h"` |
 | `locale` | `"en-GB"` | How dates are written, as a language tag. The words on the phone follow where [somebody has translated them](../pages/words): so far Brazilian Portuguese, `"pt-BR"`, and Chinese in simplified characters, `"zh-CN"` |
-| `font` | `null` | `null` uses the phone's own font. The name of a [Google font](https://fonts.google.com), such as `"Inter"`, makes the phone load it from Google |
+| `font` | `null` | `null` uses the phone's own font. `"Dekko"` is Anek by Ek Type, which is in the pages already. The name of a [Google font](https://fonts.google.com), such as `"Inter"`, makes the phone load it from Google |
 | `theme` | `"dekko"`, on Windows and Linux `"desktop"` | The colours of every page, see below |
-| `wallpaper` | `false`, on Linux `true` | What is behind every page but Music. `"phonebox"`: the picture you chose in PhoneBox. `true`, on Linux with `theme` `"desktop"`: your desktop's wallpaper. `false`: nothing. [More](#a-picture-behind-the-pages) |
+| `wallpaper` | `false`, on Linux `true` | What is behind every page but Music. `"glass"`: soft colours that keep still, with the dock, the song and the popups like glass on them. `"phonebox"`: the picture you chose in PhoneBox. `true`, on Linux with `theme` `"desktop"`: your desktop's wallpaper. `false`: nothing. [More](#a-picture-behind-the-pages) |
 | `browsers` | `["Google Chrome"]`, on Windows and Linux `["default"]` | Your browsers, by the name of the app: Safari and those made from Chromium. The first one opens the sites that name no other. `"default"` is the desktop's own choice (not on a Mac) |
 
 ### Themes
@@ -34,6 +34,8 @@ Music keeps the colours of the cover in every theme.
 **The one you chose in PhoneBox,** on every computer: `"wallpaper": "phonebox"`, or *PhoneBox's picture* under *Behind the pages* in `./dekko settings`. You choose it in PhoneBox's own settings: under *Display*, *Wallpaper*, for every page, or under *Pages*, *Photo background*, for a single one, also a slideshow. How dark it is, a blur and which part of it is shown are set there too, and a change shows on the phone within about a second.
 
 Dekko lays a veil in its own colours over it, thin with a dark theme and thicker with a light one, so that every word stays easy to read with any picture. That holds for the 45 % by which PhoneBox darkens a picture unless you change it: with less, look at the small words. Music keeps its cover, and shows the picture while nothing plays. If you change PhoneBox's own theme to *White*, or from it to another, press *Apply* once more. *White* goes with a light theme here: a dark one leaves next to nothing of the picture.
+
+**Soft colours and glass,** on every computer: `"wallpaper": "glass"`. For a picture of your own in place of the colours, save it as `background.jpg`, `.png` or `.webp` next to `config.json`, about 1000 px wide and under 80 KB, and install again. A soft one looks best. It is dimmed until every word is easy to read.
 
 **Your desktop's wallpaper,** on Linux with the theme `"desktop"`. Dekko takes it from Omarchy. With any other desktop, make a link to your picture, and the phone follows whenever you change it:
 
@@ -126,7 +128,7 @@ Put a picture with the shortcut's name into `~/.config/dekko/icons`, such as `Gi
 
 macOSicons is a good place to look, above all for sites: thousands of icons in the shape macOS uses, made by its community. They belong to the people who made them and are [free for personal use](https://macosicons.com/terms). That is why Dekko does not ship any or fetch them for you, and why you should ask the maker before you publish pictures or a copy of your deck with them. Dekko has nothing to do with macOSicons.
 
-**Drawings:** `message` `chat` `mail` `globe` `terminal` `code` `branch` `notes` `calendar` `tasks` `music` `photos` `folder` `pen` `book` `sliders` `cloud` `chart` `camera` `home` `heart` `pin` `bag` `game` `feather` `bolt` `rocket` `timer` `server` `keyboard` `undo` `redo` `save` `copy` `cut` `join`
+**Drawings:** `message` `chat` `mail` `globe` `terminal` `code` `branch` `notes` `calendar` `tasks` `music` `photos` `folder` `pen` `book` `sliders` `cloud` `chart` `camera` `home` `heart` `pin` `bag` `game` `feather` `bolt` `rocket` `timer` `server` `keyboard` `undo` `redo` `save` `copy` `cut` `join` `search` `box` `bug` `command` `sidebar` `panel` `windows` `snapleft` `snapright` `newtab` `nexttab` `align` `jump` `stop`
 
 The drawings of the pages themselves work too: `speaker` `muted` `moon` `capture` `record` `lock` `screens` `power` `laptop` `headphones` `monitor` `star` `inbox` `check` `down` `arrow` `repeat` `flag` `today` `sun` `sofa` `nextweek` `nodate` `done` `open` `refresh` `cross` `play` `pause` `previous` `next` `lyrics` `bell` `spark` `video` `clock` `alert`
 
@@ -189,6 +191,7 @@ The goal, the sound and these three can be changed on the phone, behind the thre
 | `agents.count` | `"used"` | A ring fills with what you have used. `"left"`: it empties to what is left |
 | `agents.branch` | `"auto"` | The Git branch a session works on, see below. `"always"`: on a Mac also for projects in Documents, Desktop, Downloads or on another disk. `"never"`: no branches |
 | `agents.clear` | `0` | Minutes after which a finished session leaves the page, up to 600. It comes back when it works again. What waits for you stays, and an error stays for at least a quarter of an hour. `0`: sessions stay for as long as PhoneBox lists them, which is up to three hours for OpenCode, also after you close it |
+| `agents.quotaPages` | `[]` | A page of its own for the limits of each of these accounts, with tabs to change between them: `["Claude", "Antigravity"]`. It needs no `agents.enabled` |
 | `agents.hide` | `[]` | What to leave out, by the names on the page: an agent or an account (`"Codex"`), or one kind of limit (`"Week"`) |
 
 PhoneBox finds the sessions and reads the limits, on your computer. Claude Code, Codex and Grok are there by themselves. **OpenCode, Cursor, Antigravity, Copilot, Kiro, Cline and others are off until you switch them on in PhoneBox:** Settings, General, such as *Show OpenCode sessions*. The limits of Claude and Codex are always there. Those of other providers are, while one of PhoneBox's own pages shows them. OpenCode Go needs its API key and a tick under *AI quotas*, too.

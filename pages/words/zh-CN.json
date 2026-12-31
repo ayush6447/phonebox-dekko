@@ -1,5 +1,8 @@
 {
   "now": "刚刚",
+  "Apps": "应用",
+  "Nothing from {} yet": "还没有 {} 的数据",
+  "Its limits show up here once PhoneBox has read them.": "PhoneBox 读取到用量后会显示在这里。",
   "Needs you": "需要你",
   "Stopped": "已停止",
   "Working": "工作中",

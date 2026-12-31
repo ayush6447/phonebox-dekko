@@ -58,7 +58,7 @@ input[type="color"] { width: 44px; height: 34px; padding: 3px; }
 .tile.dragged { opacity: .35; }
 .tile.target { box-shadow: -3px 0 0 -1px var(--blue); }
 .tile.drop { box-shadow: inset 0 0 0 2px var(--blue); }
-.icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 22.5%; background: #38383b center / cover; font-size: 26px; font-weight: 600; color: #fff; }
+.icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 26%; background: #38383b center / cover; font-size: 26px; font-weight: 600; color: #fff; }
 .icon svg { width: 56%; }
 svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 

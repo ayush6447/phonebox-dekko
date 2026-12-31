@@ -4,6 +4,7 @@ A page is plain files put together in order: styles, markup, then one script fun
 shared runtime and the page's own code. There is no build step beyond that, so what runs on the phone reads like the
 source.
 """
+import base64
 import json
 import re
 from pathlib import Path
@@ -12,7 +13,10 @@ from .computer import computer
 
 PAGES_DIR = Path(__file__).resolve().parents[2] / "pages"
 WORDS_DIR = PAGES_DIR / "words"      # one file for each language beside English: {our text: how it is said there}
+QUOTA = "quota-"      # and those of pages with the limits of one account
 MORE = "more-"      # how the names of further pages of tiles begin
+BUNDLED_FONT = "Dekko"      # Anek by Ek Type, under the Open Font License (pages/shared/anek-LICENSE.txt)
+FACE, PICTURE = "@font-face { font-family: Anek", ":root { --picture:"
 SYSTEM_FONT = '-apple-system, "SF Pro Text", Roboto, system-ui, sans-serif'
 
 # what every page starts with. The pages inside another one get it once for all of them
@@ -73,6 +77,11 @@ INSIDE = {
 }
 
 
+def account_id(name):
+    """An account's name as PhoneBox writes its id: "Claude" is claude."""
+    return re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
+
+
 def script_json(value):
     """JSON that is safe inside a <script>: no text in it can end the element or open a comment."""
     return json.dumps(value, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
@@ -116,10 +125,22 @@ def markup(name, said):
     return re.sub(r">(\s*)([^<>]*[^<>\s])(\s*)(?=<)", lambda match: ">" + match[1] + said.get(match[2], match[2]) + match[3], read(name))
 
 
+def bundled_data():
+    return "data:font/woff2;base64," + base64.b64encode((PAGES_DIR / "shared/anek.woff2").read_bytes()).decode()
+
+
+def bundled_face(address):
+    """As high as Roboto, for which the layouts were drawn. Its middle dot stands too close to the next word, so that one is the phone's own."""
+    return (f"{FACE}; src: url({address}) format('woff2'); font-weight: 400 700; font-stretch: 84% 100%; "
+            "unicode-range: U+0-B6, U+B8-10FFFF; ascent-override: 93%; descent-override: 24%; line-gap-override: 0%; }\n")
+
+
 def font_css(google_font):
     """The font list, and the stylesheet to load when the user picked a Google font (off by default)."""
     if not google_font:
         return "", SYSTEM_FONT
+    if google_font == BUNDLED_FONT:      # is in the page itself, so nobody is asked for it
+        return bundled_face(bundled_data()), f"Anek, {SYSTEM_FONT}"
     family = google_font.replace(" ", "+")
     link = f"@import url('https://fonts.googleapis.com/css2?family={family}:wght@400;500;600;700;800&display=swap');\n"
     return link, f'"{google_font}", {SYSTEM_FONT}'
@@ -138,7 +159,7 @@ def build_layers(names, options, font, head="", said={}):
     """The pages inside another one, in parts that inside.js puts together. The scripts they all start with it takes from the page around them."""
     return {
         "head": head,
-        "css": sheet(BASE_STYLES, font),
+        "css": sheet(BASE_STYLES, ("".join(line + "\n" for line in font[0].splitlines() if not line.startswith((FACE, PICTURE))), font[1])),      # inside.js takes the one that comes with Dekko from the page around them
         "pages": {name: {"css": sheet(INSIDE[name][0], ("", font[1])), "html": markup(INSIDE[name][1], said), "start": "\n".join(start(name, options[name])),
                          "js": "\n".join(script(part, said) for part in INSIDE[name][2])} for name in names},
     }
@@ -146,7 +167,7 @@ def build_layers(names, options, font, head="", said={}):
 
 def build_page(name, settings, layers, font=None, head="", said={}):
     """One page as HTML. `head` is put first; only the demo uses it."""
-    styles, body, scripts = PARTS["more" if name.startswith(MORE) else name]
+    styles, body, scripts = PARTS["more" if name.startswith(MORE) else "agents" if name.startswith(QUOTA) else name]
     if settings["stopwatch"]:
         after = scripts.index(AROUND_SCRIPTS[-1]) + 1
         styles, scripts = styles + TICKER[0], scripts[:after] + TICKER[1] + scripts[after:]
@@ -162,10 +183,12 @@ def build_page(name, settings, layers, font=None, head="", said={}):
     return f"{head}<style>\n{css}</style>\n{markup(body, said)}<script>\n(() => {{\n'use strict';\n{code}\n}})();\n</script>\n"
 
 
-def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None):
+def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None, picture=None):
     """All PhoneBox pages: {name: html}. `apps` is what icons.pictures gives: the tiles of every page with ready pictures.
-    `fahrenheit` and `behind` are what settings.fahrenheit and settings.behind give."""
+    `fahrenheit` and `behind` are what settings.fahrenheit and settings.behind give, `picture` is what icons.background gives."""
     font, said = font or font_css(config["font"]), words(config["locale"])
+    if picture and config["wallpaper"] == "glass":
+        font = (font[0] + f"{PICTURE} url({picture}) center / cover; }}\n", font[1])      # with the font: once in a page, and inside.js finds both
     shared = {
         "clock24": config["clock"] == "24h",
         "locale": config["locale"],
@@ -178,7 +201,9 @@ def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None):
         "computer": said.get(computer.NAME, computer.NAME),
         "theme": theme(config["theme"]),
         "behind": behind,
+        "glass": config["wallpaper"] == "glass",
         "more": [MORE + page["id"] for page in apps["more"]],
+        "quotas": [QUOTA + account_id(name) for name in config["agents"]["quotaPages"]],
     }
     widest = max(max(4, (len(page[part]) + 1) // 2) if part == "grid" else len(page[part]) for page in (apps, *apps["more"]) for part in ("grid", "dock") if page[part])
     beside = None if config["tablet"]["beside"] == "none" else config["tablet"]["beside"]      # the other half of a tablet
@@ -192,9 +217,11 @@ def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None):
         "controls": {**shared, "hiddenControls": hidden_controls(config), "fahrenheit": fahrenheit.get("sensors", False)},
         "standby": {**shared, "meetings": config["meetings"]["enabled"], "quotes": quotes(config), "fahrenheit": fahrenheit.get("weather", False)},
     }
-    options.update({MORE + page["id"]: {**shared, "grid": page["grid"], "dock": apps["dock"] if page["dock"] is None else page["dock"], "widest": widest} for page in apps["more"]})
+    options.update({MORE + page["id"]: {**shared, "grid": page["grid"], "dock": apps["dock"] if page["dock"] is None else page["dock"], "widest": widest, "title": page["name"]} for page in apps["more"]})
+    alone = [{"id": account_id(name), "name": name} for name in config["agents"]["quotaPages"]]
+    options.update({QUOTA + one["id"]: {**options["agents"], "show": "limits", "account": one["id"], "accounts": alone} for one in alone})
     with_agents = config["agents"]["enabled"]
-    inside = {name: ["controls", "standby"] for name in ("stopwatch", "shortcuts", "music", "tasks", "agents", *shared["more"])}
+    inside = {name: ["controls", "standby"] for name in ("stopwatch", "shortcuts", "music", "tasks", "agents", *shared["more"], *(QUOTA + one["id"] for one in alone))}
     if beside:
         inside["shortcuts"] += ["tasks"] * with_tasks + ["music"] + ["agents"] * with_agents
         inside["music"] += ["tasks"] if with_tasks else []

@@ -1,7 +1,9 @@
 """Phones in a drawer are old. These checks keep out what a WebView of Chromium 80 does not know, and what costs frames."""
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
 from helpers import CONFIG, ROOT
 
@@ -114,10 +116,38 @@ class Build(unittest.TestCase):
             hosts = set(re.findall(r"https?://([\w.-]+)", page)) - {"www.w3.org"}
             self.assertEqual(hosts, set() if name == "tasks" else {"lrclib.net"}, name)      # Shortcuts has Music in it, for tablets
         self.assertIn("fonts.googleapis.com", self.build(font="Inter")["music"])
+        own = self.build(font="Dekko")["music"]
+        self.assertEqual(own.count("font/woff2;base64,"), 1, "once in a page, also for the pages inside it")
+        self.assertNotIn("googleapis", own, "the font that comes with Dekko is asked of nobody")
 
     def test_small_enough_to_save_often(self):
         for name, page in self.build().items():
-            self.assertLess(len(page), 160_000, name)
+            self.assertLess(len(page), 170_000, name)
+
+    def test_a_page_for_the_limits_of_each_account(self):
+        built = self.build(agents={"quotaPages": ["Claude", "Z.ai"]})
+        self.assertTrue({"quota-claude", "quota-z-ai"} <= set(built))
+        self.assertNotIn("agents", built, "it needs no page of agents")
+        self.assertIn('"account": "z-ai"', built["quota-z-ai"])
+        self.assertNotIn("quota-claude", self.build())
+        for wrong in (["Claude", "claude"], ["!"], "Claude", list("abcdefg")):
+            with self.assertRaises(config.ConfigError):
+                self.build(agents={"quotaPages": wrong})
+
+    def test_a_background_of_ones_own(self):
+        address = "data:image/webp;base64,QUJD"
+        for font in (None, "Dekko"):
+            chosen = config.check({"shortcuts": {"grid": [{"name": "A", "url": "https://example.com"}]}, "wallpaper": "glass", "font": font})
+            page = pages.build_pages(chosen, icons.pictures(chosen), picture=address)["shortcuts"]
+            self.assertEqual(page.count(address), 1, "once in a page, also for the pages inside it")
+        plain = config.check({"shortcuts": {"grid": [{"name": "A", "url": "https://example.com"}]}})
+        self.assertNotIn(address, pages.build_pages(plain, icons.pictures(plain), picture=address)["shortcuts"])
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(icons.background(folder))
+            Path(folder, "background.webp").write_bytes(b"ABC")
+            self.assertEqual(icons.background(folder), address)
+            Path(folder, "background.webp").write_bytes(b"A" * (icons.MAX_BACKGROUND + 1))
+            self.assertRaises(config.ConfigError, icons.background, folder)
 
     def test_the_other_half_of_a_tablet(self):
         inside = lambda page: set(re.findall(r'"(\w+)": {"css"', page)) or set(re.findall(r'"(\w+)":{"css"', page))

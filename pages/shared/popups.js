@@ -4,7 +4,7 @@
 const POPUP_TIME = 10000;      // ms a pill stays
 const POPUP_CARD_TIME = 30000; // ms it stays once opened
 const POPUP_LOOKS = {          // lead glyph and its colour, by kind
-  session: ['spark', 'var(--indigo)'],
+  session: ['terminal', '#3a3a3c'],
   meeting: ['calendar', 'var(--red)'],
   note: ['bell', 'var(--blue)'],
   app: ['bell', 'var(--indigo)'],
@@ -53,7 +53,7 @@ function showPopup(note) {
 function nextPopup() {
   if (popupNow || !popupQueue.length) return;
   const next = popupQueue.shift(), note = next.kind === 'app' ? { ...next, ...appPopup(next) } : next;
-  const [lead, leadColour] = POPUP_LOOKS[note.kind] || POPUP_LOOKS.note;
+  const [lead, leadColour] = note.look || POPUP_LOOKS[note.kind] || POPUP_LOOKS.note;
   const [badge, badgeColour] = POPUP_BADGES[note.badge] || [];
   const ours = note.kind === 'meeting' ? meetingWords : (text) => text;
   const action = popupAction(note);
@@ -62,7 +62,7 @@ function nextPopup() {
   popup.textContent = '';
   popup.append(
     el('div', { class: 'lead', style: { background: leadColour } }, glyph(lead)),
-    el('div', { class: 'words' }, el('div', { class: 'title clip' }, note.title || ''), el('div', { class: 'text clip' }, ours(note.text || ''))),
+    el('div', { class: 'words' }, el('div', { class: 'title clip' }, note.title || ''), el('div', { class: 'text clip' }, note.state ? el('span', { class: 'state', style: { '--state': note.state[1] } }, note.state[0]) : null, note.state && note.text ? ' · ' : '', ours(note.text || ''))),
     ...(badge ? [el('div', { class: 'badge', style: { background: badgeColour } }, glyph(badge))] : []),
     el('div', { class: 'more' },
       note.body ? el('div', { class: 'body' }, note.body) : null,
@@ -72,8 +72,9 @@ function nextPopup() {
   );
   popupNow = note;
   popup.classList.add('show');
-  popupLater(360, () => popup.classList.add('open'));
-  popupLater(360 + (note.ms || POPUP_TIME), () => closePopup());
+  document.body.classList.add('popped');
+  popupLater(110, () => popup.classList.add('open'));
+  popupLater(110 + (note.ms || POPUP_TIME), () => closePopup());
 }
 
 /** `side` is how far a finger threw it sideways, 0 when it just goes. */
@@ -85,6 +86,7 @@ function closePopup(side = 0) {
     popup.style.transform = 'translate(calc(-50% + ' + (side > 0 ? 100 : -100) + 'vw), 0)';
   }
   popup.classList.remove('show');
+  document.body.classList.remove('popped');
   popupLater(560, () => {
     popup.classList.add('drag');   // back to its start without moving across the screen
     popup.classList.remove('card-view');
@@ -102,7 +104,7 @@ function dropPopups() {
 }
 onVisible((on) => { if (!on) dropPopups(); });
 
-{ // tap opens the card, a second tap closes it; a swipe sideways or down throws it away
+{ // tap opens the card, a second tap closes it; a swipe sideways or up throws it away
   let start = null, far = 0;
   popup.addEventListener('pointerdown', (event) => {
     if (!popupNow) return;
@@ -112,8 +114,8 @@ onVisible((on) => { if (!on) dropPopups(); });
   });
   popup.addEventListener('pointermove', (event) => {
     if (!start) return;
-    const dx = event.clientX - start.x, dy = Math.max(0, event.clientY - start.y);
-    far = Math.max(far, Math.abs(dx), dy);
+    const dx = event.clientX - start.x, dy = Math.min(0, event.clientY - start.y);
+    far = Math.max(far, Math.abs(dx), -dy);
     if (far < 8) return;
     popup.classList.add('drag');
     popup.style.transform = 'translate(calc(-50% + ' + dx + 'px), ' + dy + 'px)';
@@ -125,8 +127,9 @@ onVisible((on) => { if (!on) dropPopups(); });
     popup.classList.remove('drag');
     if (Math.abs(dx) > 60) return closePopup(dx);
     popup.style.transform = '';
-    if (dy > 50) return closePopup();
+    if (dy < -30) return closePopup();
     if (far > MOVE_LIMIT) return;
+    if (dy > MOVE_LIMIT) return;      // it slid off, which is how one changes one's mind
     if (target.closest('.action')) { run(...popupAction(popupNow).slice(1)); return closePopup(); }
     if (popup.classList.contains('card-view')) return closePopup();
     popupClear();
@@ -152,11 +155,12 @@ if (CONFIG.sessionPopups && PAGE !== 'agents') panel.on('work', (work) => {
     const waits = before && before.status !== 'waiting' && session.status === 'waiting';
     // `since` is when the status changed: an old one means this page only now caught up
     if ((!finished && !waits) || macNow() - (session.since || macNow()) > 20000) continue;
-    const took = before.from ? macNow() - before.from : 0, words = waits ? [session.waitingFor || say('Waits for your answer')] : [took > 60000 ? say('Done in {}', shortTime(took)) : say('Done')];
+    const took = before.from ? macNow() - before.from : 0, [, colour, mark] = agentLook(session.tool);
     showPopup({
-      kind: 'session', badge: waits ? 'alert' : 'done',
+      kind: 'session', look: [mark, /^#/.test(colour) ? colour : '#3a3a3c'],      // the agent's own mark, as on the page of agents
+      state: waits ? [session.waitingFor || say('Waits for your answer'), 'var(--orange)'] : [took > 60000 ? say('Done in {}', shortTime(took)) : say('Done'), 'var(--green)'],
       title: waits ? say('{} needs you', sessionName(session)) : say('{} finished', sessionName(session)),
-      text: [...words, branchOf(session, work.sessions), agentName(session.tool)].filter(Boolean).join(' · '),
+      text: [branchOf(session, work.sessions), agentName(session.tool)].filter(Boolean).join(' · '),
       details: [[waits ? say('Waits since') : say('Finished'), clockTime(macNow())], ...sessionFacts(session)],
       session: session.pid,
     });

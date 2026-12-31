@@ -1,5 +1,13 @@
 # Changelog
 
+## Not released yet
+
+- **A new look for the shortcuts.** Tiles with light on their edges, which sink under a finger and spring back, the name of the page between the dots, and new drawings for keys: `search`, `box`, `bug`, `command`, `sidebar`, `panel`, `windows`, `snapleft`, `snapright`, `newtab`, `nexttab`, `align`, `jump` and `stop`
+- **Glass:** `"wallpaper": "glass"` puts soft colours, or a picture of yours, behind every page but Music, and makes the dock, the song and the popups look like glass
+- **A font that comes with Dekko:** `"font": "Dekko"` is Anek. Nothing is loaded from Google for it
+- **A page for the limits of each AI account:** `agents.quotaPages`, such as `["Claude", "Antigravity"]`, with tabs to change between them. Nothing turns over by itself
+- **Popups come from the upper edge,** where they cover no shortcut for long, with the mark of the agent they are about, and more smoothly on a slow phone
+
 ## 1.30.0 (2026-12-31)
 
 - **Allow or deny Claude Code and Codex on the phone.** They ask whether they may run something, and the command comes up on your old phone, over every page, with *Deny* and *Allow*. PhoneBox could do that all along, deep in its settings. Now there are two switches for it in `dekko settings`, under *AI agents*. It needs PhoneBox's Android app; with only an iPhone or iPad no question comes

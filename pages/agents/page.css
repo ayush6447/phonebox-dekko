@@ -6,6 +6,7 @@
 
 #sessions { display: flex; flex-direction: column; }
 #sessions::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .8rem; background: linear-gradient(var(--card-clear), var(--solid) 75%); pointer-events: none; }
+.glass #sessions::after { display: none; }      /* it would be a dark smudge on glass */
 #sessions header { flex: none; display: flex; align-items: center; padding: .38rem .44rem .14rem; color: var(--now, var(--text-3)); }
 #sessions .waits { --now: var(--orange); }
 #sessions .works { --now: var(--blue); }
@@ -123,6 +124,24 @@
 .n2 .r1 .when span + span::before, .n2 .r2 .when span + span::before { content: ""; }
 .n3 .r3 .about, .n3 .r4 .about { margin-left: .14rem; }
 
+/* one account on a page of its own (agents.quotaPages) */
+#tabs { display: none; }
+.alone #tabs { position: relative; z-index: 1; display: flex; align-items: center; height: 1.24rem; padding: .26rem .3rem 0; }
+.tab { position: relative; display: flex; align-items: center; height: .96rem; margin-right: .16rem; padding: 0 .36rem 0 .28rem; border-radius: .48rem; background: rgba(var(--ink), .07); font-size: .36rem; font-weight: 600; color: var(--text-2); touch-action: manipulation; transition: transform .2s var(--glide); }
+.tab .glyph { margin-right: .13rem; font-size: .42rem; }
+.tab.on { background: rgba(var(--ink), .18); color: var(--text); }
+.tab.on .glyph { color: var(--tint); }
+/* a finger is higher than a tab */
+.tab::after { content: ''; position: absolute; left: -.08rem; right: -.08rem; top: -.27rem; bottom: 0; }
+.tab.down { transform: scale(.95); }
+#tabs .plan { flex: 1; min-width: 0; padding-right: .14rem; text-align: right; font-size: .36rem; font-weight: 600; color: var(--text-2); }
+.alone #agents { height: calc(100% - 1.24rem); }
+.alone #limits.n1 .account header { display: none; }
+.alone #agents #limits.n1 { --ring: 4.4rem; }
+.alone #agents #limits.n1 .r1, .alone #agents #limits.n1 .r2 { --ring: 5rem; }
+.alone #limits.n1 .r1 h2, .alone #limits.n1 .r2 h2 { font-size: .5rem; }
+.alone #limits.n1 .r1 .about p, .alone #limits.n1 .r2 .about p { font-size: .4rem; }
+
 /* nothing runs: the rings have the page to themselves, account beside account */
 .no-sessions #limits { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
 .no-sessions #limits.n2, .no-sessions #limits.n2 .r3 { --ring: 3.2rem; }
@@ -177,6 +196,10 @@
   .account { padding-bottom: .36rem; }
   .account .rings { margin-top: .2rem; }
   #limits.n1, #limits.n2 { --ring: 2.4rem; }
+  .alone #limits { max-height: none; grid-auto-rows: 1fr; }
+  .alone #agents #limits.n1, .alone #agents #limits.n1 .r1, .alone #agents #limits.n1 .r2 { --ring: 3.6rem; }
+  .tab:not(.on) { padding: 0 .28rem; font-size: 0; }      /* six of them fit: only the open one says its name */
+  .tab:not(.on) .glyph { margin: 0; }
   #limits.n1 .r3, #limits.n2 .r3, #limits.n1 .r4, #limits.n2 .r4 { --ring: 2rem; }
   .no-sessions #limits { max-height: none; grid-auto-rows: minmax(2.93rem, 1fr); }
   .no-sessions #limits, .no-sessions #limits.n2 { grid-template-columns: minmax(0, 1fr); }

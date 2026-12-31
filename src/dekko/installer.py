@@ -49,7 +49,7 @@ def install(recommended=False, untested=False, dry_run=False, say=print):
 
     before, revision = box.settings()
     soon = settings.recommend(before)[0] if recommended else before
-    built = pages.build_pages(chosen, pictures, fahrenheit=settings.fahrenheit(before), behind=settings.behind(chosen, soon))
+    built = pages.build_pages(chosen, pictures, fahrenheit=settings.fahrenheit(before), behind=settings.behind(chosen, soon), picture=icons.background(config.CONFIG_DIR) if chosen["wallpaper"] == "glass" else None)
     want = settings.wanted(chosen, built)
     after, grids = settings.keep_grids(settings.apply(before, want, state.get("items")), state.get("grids") or [])
     display_before = state.get("displayBefore") or {}

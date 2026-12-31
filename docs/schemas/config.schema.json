@@ -40,7 +40,7 @@
       ],
       "pattern": "^[A-Za-z0-9 ]{2,40}$",
       "default": null,
-      "description": "The name of a Google font, which the phone then loads from Google. null: the phone's own."
+      "description": "Dekko: Anek, which comes with Dekko. The name of a Google font, which the phone then loads from Google. null: the phone's own."
     },
     "theme": {
       "description": "The colours of every page. \"desktop\" follows the computer, on Windows and Linux only.",
@@ -68,10 +68,11 @@
       "enum": [
         true,
         false,
-        "phonebox"
+        "phonebox",
+        "glass"
       ],
       "default": false,
-      "description": "What is behind every page but Music. \"phonebox\": the picture you chose in PhoneBox, there under Display (Wallpaper) or for one page (Photo background). true: with the theme \"desktop\" on Linux, the computer's wallpaper. On there unless you say something else. false: the background of the theme."
+      "description": "What is behind every page but Music. \"glass\": soft colours that keep still, with the dock and the popups like glass on them. \"phonebox\": the picture you chose in PhoneBox, there under Display (Wallpaper) or for one page (Photo background). true: with the theme \"desktop\" on Linux, the computer's wallpaper. On there unless you say something else. false: the background of the theme."
     },
     "browsers": {
       "type": "array",
@@ -315,6 +316,15 @@
           },
           "default": [],
           "description": "Agents, accounts or limits to leave out, by the names on the page, such as \"Codex\" or \"Week\"."
+        },
+        "quotaPages": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Accounts that get a page of their own for their limits, with tabs to change between them, such as \"Claude\". Also without the Agents page."
         }
       }
     },
