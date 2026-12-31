@@ -16,9 +16,9 @@ Dekko sits at the edge of your view while you work on something else. That decid
 | | rem | px | Used for |
 |---|---|---|---|
 | `--gap` | .3 | 11 | Between cards and around them. The same everywhere, so the cards read as one grid |
-| `--radius` | .46 | 17 | Cards |
+| `--radius` | .54 | 19 | Cards |
 | Popup | .42 | 15 | As round as what it has in it |
-| Icon corner | 22.5 % | | The usual shape of an app icon |
+| Icon corner | 26 % | | The usual shape of an app icon |
 | Icon | up to 2 | 72 | A fifth of the height, or less when a row is full |
 | Buttons for a thumb | 1.2 and more | 43 | The smallest thing that does something on its own |
 
@@ -69,6 +69,7 @@ Accents each keep one meaning: green for go, on and joined; red for overdue, rec
 | | | |
 |---|---|---|
 | `--glide` | `cubic-bezier(.2, .9, .25, 1)` | Things that stop where they should: layers, layouts |
+| `--key` | `cubic-bezier(.3, 1.7, .5, 1)` | A tile that comes up again under a finger |
 | `--spring` | `cubic-bezier(.2, .9, .25, 1.2)` | Small things that may go a little too far: icons, dots, ticks |
 | Layer comes to rest | 220 ms + 200 ms × the way left | A long way takes longer, so the speed feels the same |
 | Popup | 460 ms | Comes down from the upper edge |

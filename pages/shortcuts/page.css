@@ -8,50 +8,74 @@
 
 #grid { flex: 1; display: grid; grid-template-columns: repeat(var(--columns), 1fr); align-content: center; row-gap: .44rem; }
 
-#dock { display: flex; justify-content: space-around; padding: .2rem .24rem; border-radius: calc(var(--icon) * .225 + .2rem); background: var(--card); }
+#dock { display: flex; justify-content: space-around; padding: .2rem .24rem; border-radius: calc(var(--icon) * .26 + .2rem); background: var(--card); box-shadow: var(--edge); }
+.glass #dock { background: linear-gradient(rgba(var(--ink), .13), rgba(var(--ink), .06)); box-shadow: var(--rim), 0 .1rem .4rem rgba(0, 0, 0, .22); }
 #dock:empty { display: none; }
 
 /* the pages of tiles, where there are several. In whole pixels, or some of the dots come out oval */
-#dots { display: flex; justify-content: center; padding: .04rem 0 .18rem; }
+#dots { display: flex; justify-content: center; align-items: center; height: .5rem; margin-bottom: .06rem; }
 #dots:empty { display: none; }
-#dots i { width: 5px; height: 5px; margin: 0 3px; border-radius: 50%; background: rgba(var(--ink), .28); }
-#dots .here { background: rgba(var(--ink), .9); }
-@media (min-width: 700px) and (min-height: 700px) { #dots i { width: 7px; height: 7px; margin: 0 4px; } }
+#dots i { width: 5px; height: 5px; margin: 0 3px; border-radius: 50%; background: rgba(var(--ink), .5); }
+#dots .here { width: auto; height: auto; margin: 0 .16rem; border-radius: 0; background: none; font-size: .31rem; font-style: normal; font-weight: 600; line-height: 1; color: rgba(var(--ink), .9); }
+@media (min-width: 700px) and (min-height: 700px) { #dots i:not(.here) { width: 7px; height: 7px; margin: 0 4px; } }
 
 .app { position: relative; display: flex; flex-direction: column; align-items: center; touch-action: manipulation; }
 
+/* A key with a light under it, in the colour of its own picture (--tone, from page.js). The light is one still layer that only changes its
+   opacity: it is on under a finger, and while the app is open. */
 .icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--icon);
   height: var(--icon);
-  border-radius: 22.5%;
-  background-size: cover;
-  background-position: center;
+  overflow: hidden;
+  border-radius: 26%;
+  background: linear-gradient(rgba(0, 0, 0, .22), rgba(0, 0, 0, .22)), linear-gradient(170deg, rgb(var(--tone)), rgb(var(--low, var(--tone))));
   color: #fff;
-  font-size: calc(var(--icon) * .54);
+  font-size: calc(var(--icon) * .5);
   font-weight: 700;
-  transition: transform .35s var(--spring), opacity .2s;
+  transition: transform .38s var(--key);
 }
-.icon .glyph { stroke-width: 1.7; }
-.app.down .icon { transform: scale(.86); opacity: .7; }
+.icon .glyph { stroke-width: 1.9; }
+.icon .art { width: 64%; height: 64%; background: center / contain no-repeat; }
+.icon.full .art { width: 100%; height: 100%; background-size: cover; }
+.icon::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: inherit; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(90% 70% at 50% 108%, rgba(var(--tone), .7), rgba(var(--tone), 0)); box-shadow: inset 0 0 0 1.5px rgba(var(--tone), .85); }
+.icon.full::after { background: none; }
+/* the edge of the tile catches the light, over a picture as well */
+.icon::before { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 1; border-radius: inherit;
+  box-shadow: inset 1px 1.5px 1px -.5px rgba(255, 255, 255, .6), inset -1px -1.5px 1px -.5px rgba(255, 255, 255, .28); }
+.app.running .icon::after { opacity: 1; }
+.app.down .icon { transform: scale(.9); transition: transform .08s ease-out; }
+.app.down .icon::after { opacity: 1; transition-duration: .05s; }
+
+/* once, when the panel comes on: the keys rise in the order one reads them */
+.enter .icon { animation: rise .42s var(--glide) both; animation-delay: calc(var(--n) * 22ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(.5rem) scale(.88); } }
 .app.closing .icon { animation: closing .28s ease-in-out 2; }
 @keyframes closing { 25% { transform: rotate(-6deg) scale(.92); } 75% { transform: rotate(6deg) scale(.92); } }
 
-.name { max-width: calc(var(--icon) * 1.7); margin-top: .1rem; font-size: .28rem; font-weight: 500; line-height: 1.25; color: rgba(var(--ink), .9); }
+.name { max-width: calc(var(--icon) * 1.7); margin-top: .08rem; font-size: .36rem; font-weight: 500; line-height: 1.2; color: rgba(var(--ink), .92); }
 #dock .name { display: none; }
 
 /* how a command ended */
-.app .badge { position: absolute; top: 0; left: 50%; display: grid; place-items: center; width: var(--icon); height: var(--icon); margin-left: calc(var(--icon) / -2); border-radius: 22.5%;
+.app .badge { position: absolute; top: 0; left: 50%; display: grid; place-items: center; width: var(--icon); height: var(--icon); margin-left: calc(var(--icon) / -2); border-radius: 26%;
   background: var(--green); color: #fff; font-size: calc(var(--icon) * .6); animation: badge .35s var(--spring); }
 .app .badge.failed { background: var(--red); }
 .app .badge .glyph { stroke-width: 2.6; }
 @keyframes badge { from { transform: scale(.5); opacity: 0; } }
 
 /* running */
-.dot { width: .1111rem; height: .1111rem; margin-top: .05rem; border-radius: 50%; background: rgb(var(--ink)); opacity: 0; transform: scale(.3); transition: opacity .3s, transform .4s var(--spring); }
-.app.running .dot { opacity: .9; transform: none; }
+.dot { width: .36rem; height: .08rem; margin-top: .06rem; border-radius: .04rem; background: rgb(var(--tone, var(--ink))); opacity: 0; transform: scaleX(.2); transition: opacity .3s, transform .4s var(--spring); }
+.app.running .dot { opacity: 1; transform: none; }
 #dock .dot { margin: .08rem 0 -.1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .icon, .dot { transition: none; }
+  .enter .icon, .app .badge, .app.closing .icon { animation: none; }
+  .app.down .icon { transform: none; }
+}
 
 /* tablets, which are squarer: there the width sets the size of everything, and this fills the height */
 @media (max-aspect-ratio: 8/5) {
@@ -59,6 +83,9 @@
   #grid { row-gap: .7rem; }
   .name { margin-top: .14rem; font-size: .31rem; }
 }
+
+/* on a phone that lies, each icon of the dock is under one of the grid */
+@media (orientation: landscape) { :root:not(.split) #dock { align-self: center; width: min(100%, calc(100% * var(--docked) / var(--columns))); padding-left: 0; padding-right: 0; } }
 
 /* a screen that stands: like the home screen of a phone */
 @media (orientation: portrait) {
