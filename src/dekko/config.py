@@ -151,7 +151,7 @@ def _merge(defaults, raw, where):
         if isinstance(default, dict):
             value = _merge(default, value, place)
         elif place == "wallpaper":
-            _need(isinstance(value, bool) or value == "phonebox", place, 'must be true, false or "phonebox"')
+            _need(isinstance(value, bool) or value in ("phonebox", "glass"), place, 'must be true, false, "phonebox" or "glass"')
         elif isinstance(default, bool):
             _need(isinstance(value, bool), place, "must be true or false")
         elif isinstance(default, int):

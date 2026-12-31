@@ -1,7 +1,9 @@
 """Phones in a drawer are old. These checks keep out what a WebView of Chromium 80 does not know, and what costs frames."""
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
 from helpers import CONFIG, ROOT
 
@@ -132,6 +134,20 @@ class Build(unittest.TestCase):
             with self.assertRaises(config.ConfigError):
                 self.build(agents={"quotaPages": wrong})
 
+    def test_a_background_of_ones_own(self):
+        address = "data:image/webp;base64,QUJD"
+        for font in (None, "Dekko"):
+            chosen = config.check({"shortcuts": {"grid": [{"name": "A", "url": "https://example.com"}]}, "wallpaper": "glass", "font": font})
+            page = pages.build_pages(chosen, icons.pictures(chosen), picture=address)["shortcuts"]
+            self.assertEqual(page.count(address), 1, "once in a page, also for the pages inside it")
+        plain = config.check({"shortcuts": {"grid": [{"name": "A", "url": "https://example.com"}]}})
+        self.assertNotIn(address, pages.build_pages(plain, icons.pictures(plain), picture=address)["shortcuts"])
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(icons.background(folder))
+            Path(folder, "background.webp").write_bytes(b"ABC")
+            self.assertEqual(icons.background(folder), address)
+            Path(folder, "background.webp").write_bytes(b"A" * (icons.MAX_BACKGROUND + 1))
+            self.assertRaises(config.ConfigError, icons.background, folder)
 
     def test_the_other_half_of_a_tablet(self):
         inside = lambda page: set(re.findall(r'"(\w+)": {"css"', page)) or set(re.findall(r'"(\w+)":{"css"', page))

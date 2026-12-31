@@ -183,10 +183,12 @@ def build_page(name, settings, layers, font=None, head="", said={}):
     return f"{head}<style>\n{css}</style>\n{markup(body, said)}<script>\n(() => {{\n'use strict';\n{code}\n}})();\n</script>\n"
 
 
-def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None):
+def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None, picture=None):
     """All PhoneBox pages: {name: html}. `apps` is what icons.pictures gives: the tiles of every page with ready pictures.
-    `fahrenheit` and `behind` are what settings.fahrenheit and settings.behind give."""
+    `fahrenheit` and `behind` are what settings.fahrenheit and settings.behind give, `picture` is what icons.background gives."""
     font, said = font or font_css(config["font"]), words(config["locale"])
+    if picture and config["wallpaper"] == "glass":
+        font = (font[0] + f"{PICTURE} url({picture}) center / cover; }}\n", font[1])      # with the font: once in a page, and inside.js finds both
     shared = {
         "clock24": config["clock"] == "24h",
         "locale": config["locale"],
@@ -199,6 +201,7 @@ def build_pages(config, apps, font=None, head="", fahrenheit={}, behind=None):
         "computer": said.get(computer.NAME, computer.NAME),
         "theme": theme(config["theme"]),
         "behind": behind,
+        "glass": config["wallpaper"] == "glass",
         "more": [MORE + page["id"] for page in apps["more"]],
         "quotas": [QUOTA + account_id(name) for name in config["agents"]["quotaPages"]],
     }

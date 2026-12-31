@@ -91,19 +91,50 @@ function hang(picture) {
 // as strong as the worst one needs.
 const BEHIND = CONFIG.behind && CONFIG.behind.map((grey) => [grey, grey, grey]);
 
+// ---- or soft colours of Dekko's own ("wallpaper": "glass"). They have no edges, so what lies on them looks like glass without any blur,
+// which an old phone would have to work out again for every frame
+
+const GLASS = CONFIG.glass && PAGE !== 'music';
+let through = 1;      // how much of the user's own picture is seen
+if (GLASS) {
+  wall.append(el('i', { class: 'on' }));
+  const [, own] = getComputedStyle(document.documentElement).getPropertyValue('--picture').match(/url\("?(data:[^")]+)/) || [], image = new Image();
+  if (own) through = .3;      // until it was looked at
+  image.onload = () => { spots = spotsOf(image); paintTheme(); };
+  if (own) image.src = own;
+}
+
+/** As much of the picture as leaves every word easy to read, on the page itself and on glass, whose brightest part is the dock. */
+function glassStrength(spots, back, ink) {
+  const way = glare(ink) > glare(back) ? -1 : 1, worst = [...spots].sort((a, b) => way * (glare(a) - glare(b)))[Math.floor(spots.length * .02)];
+  const plain = mix(back, ink, .13), bare = Math.min(4.6, contrast(ink, back) * .9), pale = Math.min(4.6, contrast(mix(plain, ink, PALE), plain) * .95);
+  for (let strength = 1; strength > .2; strength -= .02) {
+    const behind = mix(back, worst, strength), glass = mix(behind, ink, .13);
+    if (contrast(ink, behind) >= bare && contrast(mix(glass, ink, PALE), glass) >= pale) return strength;
+  }
+  return .2;
+}
+
 // ---- painting
 
 let themed = [], theme = CONFIG.theme;
 function paintTheme() {
-  const values = themeValues(theme), style = document.documentElement.style, seen = BEHIND || spots;
+  const values = themeValues(theme), style = document.documentElement.style, seen = BEHIND || (GLASS ? null : spots);
   if (seen) {
     const now = PAGE !== 'music' && theme && isColour(theme.background) && isColour(theme.foreground) ? theme : black, back = channels(now.background);      // Music's words are white in every theme
     const card = mix(back, channels(now.foreground), now === black ? .11 : .08), strength = strengthFor(seen, now, BEHIND ? 1 : .6);
     if (PAGE !== 'music') Object.assign(values, { '--wall': strength.toFixed(2), '--solid': rgb(card), '--card': 'rgba(' + card + ', ' + CARD + ')' });
     if (BEHIND) values['--veil'] = window.dekkoLayer ? 'transparent' : 'rgba(' + back + ', ' + (1 - strength).toFixed(2) + ')';      // one is enough: a page inside this one lies on it too
   }
+  if (GLASS) {
+    const now = theme && isColour(theme.background) && isColour(theme.foreground) ? theme : black, back = channels(now.background), ink = channels(now.foreground);
+    if (spots) through = glassStrength(spots, back, ink);
+    Object.assign(values, { '--wall': 1, '--shade': 'rgba(' + back + ', ' + (1 - through).toFixed(2) + ')',      // painted into the picture once: seen through, it would be mixed anew for every frame
+      '--solid': rgb(mix(back, ink, .13)), '--card': 'rgba(' + ink + ', .09)', '--pane': rgb(mix(back, ink, .1)) });
+  }
+  document.documentElement.classList.toggle('glass', !!GLASS);
   document.documentElement.classList.toggle('clear', !!BEHIND);
-  document.documentElement.classList.toggle('walled', !!spots);
+  document.documentElement.classList.toggle('walled', !!(spots || GLASS));
   themed.forEach((name) => style.removeProperty(name));
   themed = Object.keys(values);
   themed.forEach((name) => style.setProperty(name, values[name]));
@@ -113,5 +144,5 @@ paintTheme();
 onPush('theme', (colours) => { theme = colours || CONFIG.theme; paintTheme(); });
 if (PAGE !== 'music' && !BEHIND) {      // that one has the cover behind it
   document.body.prepend(wall);
-  onPush('wallpaper', hang);
+  if (!GLASS) onPush('wallpaper', hang);
 }

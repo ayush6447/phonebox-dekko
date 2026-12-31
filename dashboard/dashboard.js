@@ -483,11 +483,12 @@ function quotes() {
 /** What is behind the pages. PhoneBox's picture is chosen over there; this page only says whether there is one. */
 function behindPages(box = el('div', { id: 'behind' })) {
   const now = get('wallpaper'), { all, pages = [] } = state.behind || {}, has = all ? 'every page' : new Intl.ListFormat('en').format(pages);
-  const kinds = [[false, 'Nothing'], ['phonebox', 'PhoneBox’s picture'], ...(state.wallpapers && get('theme') === 'desktop' ? [[true, 'My desktop’s wallpaper']] : [])];
+  const kinds = [[false, 'Nothing'], ['glass', 'Soft colours and glass'], ['phonebox', 'PhoneBox’s picture'], ...(state.wallpapers && get('theme') === 'desktop' ? [[true, 'My desktop’s wallpaper']] : [])];
   const pick = el('select', { onchange: () => { set('wallpaper', kinds[pick.selectedIndex][0]); redraw(box, () => behindPages(box)); } }, ...kinds.map(([value, name]) => el('option', { selected: value === now }, name)));
   const hint = {
     'PhoneBox’s picture': () => el('span', {}, state.behind && !has ? 'It has none yet. Choose one in ' : 'You choose it in ', el('a', { href: get('phonebox') + '/#s/device/display', target: '_blank', rel: 'noreferrer' }, 'PhoneBox’s settings'),
       ': under Display (Wallpaper) for every page, or under Pages (Photo background) for one. How dark it is, you set there too. Music keeps its cover.'),
+    'Soft colours and glass': () => 'They keep still, so an old phone stays fast',
     'My desktop’s wallpaper': () => 'Dimmed, behind every page but Music',
     Nothing: () => has && `PhoneBox has a picture behind ${has}. Dekko covers it.`,
   };

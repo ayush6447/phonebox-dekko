@@ -6,6 +6,7 @@
 
 #sessions { display: flex; flex-direction: column; }
 #sessions::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .8rem; background: linear-gradient(var(--card-clear), var(--solid) 75%); pointer-events: none; }
+.glass #sessions::after { display: none; }      /* it would be a dark smudge on glass */
 #sessions header { flex: none; display: flex; align-items: center; padding: .38rem .44rem .14rem; color: var(--now, var(--text-3)); }
 #sessions .waits { --now: var(--orange); }
 #sessions .works { --now: var(--blue); }

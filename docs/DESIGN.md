@@ -75,7 +75,7 @@ Accents each keep one meaning: green for go, on and joined; red for overdue, rec
 | Popup | 460 ms | Comes down from the upper edge |
 | Lyrics | 700 ms | Slow on purpose: a line should arrive, not jump |
 
-Only `transform` and `opacity` move on pages. There is no live blur and no mask, because an old phone drops frames on both; far lyrics fade by a fixed opacity per line instead. The bars of the island move in steps, all five at once, eight times a second and less often once nobody has touched the phone for half a minute. Gliding, they took ten times the power of the rest of the page: what costs is each time the phone draws. On a page nobody sees they stand still. Three small boxes do change size: the volume line under a finger, a popup as it opens, and the room above a list pulled down.
+Only `transform` and `opacity` move on pages. There is no live blur and no mask, because an old phone drops frames on both. Glass (`"wallpaper": "glass"`) is a still, soft picture, something clear on it and a bright edge: a soft picture looks the same with a blur and without; far lyrics fade by a fixed opacity per line instead. The bars of the island move in steps, all five at once, eight times a second and less often once nobody has touched the phone for half a minute. Gliding, they took ten times the power of the rest of the page: what costs is each time the phone draws. On a page nobody sees they stand still. Three small boxes do change size, at once and not in a glide: the volume line under a finger, a popup that a tap makes a card, and the room above a list pulled down.
 
 ## Touch
 

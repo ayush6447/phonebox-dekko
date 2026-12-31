@@ -15,6 +15,7 @@ SIZE = 168          # px: sharp on a phone, small in the settings
 PICTURE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 FILE_TYPES = {*PICTURE_TYPES, *computer.ICON_FILES}      # what the helper reads
 MAX_PICTURE = 200 * 1024
+MAX_BACKGROUND = 80 * 1024
 # the drawings made for app tiles, in the order the settings page and docs/CONFIGURATION.md show them
 TILE_GLYPHS = ("message chat mail globe terminal code notes calendar tasks music photos folder pen book sliders cloud chart camera home "
                "heart pin bag game feather bolt rocket timer server keyboard undo redo save copy cut join "
@@ -30,6 +31,14 @@ def data_uri(path):
     if len(content) > MAX_PICTURE:
         raise ConfigError(f"{path} is {len(content) // 1024} KB. Use a square picture of about 200 px, under {MAX_PICTURE // 1024} KB.")
     return f"data:{kind};base64,{base64.b64encode(content).decode()}"
+
+
+def background(folder):
+    """The user's own picture for "wallpaper": "glass", which is called background.jpg, .png or .webp and lies next to config.json. None without one."""
+    path = next((path for path in (Path(folder) / f"background{kind}" for kind in PICTURE_TYPES) if path.is_file()), None)
+    if path and path.stat().st_size > MAX_BACKGROUND:
+        raise ConfigError(f"{path} is {path.stat().st_size // 1024} KB. It is in every page, so make it about 1000 px wide and under {MAX_BACKGROUND // 1024} KB.")
+    return path and data_uri(path)
 
 
 def tile(item):

@@ -7,6 +7,7 @@
 #level { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgb(var(--ink)); transform: scaleY(0); transform-origin: bottom; transition: transform .25s ease-out, background .25s; }
 #volume.drag #level { transition: none; }
 .ink { position: absolute; left: 0; right: 0; text-align: center; color: #fff; mix-blend-mode: difference; pointer-events: none; }
+.glass #volume { background: var(--solid); }      /* .ink turns the colour behind it round, and that has to be a grey */
 #percent { top: .44rem; font-size: .5rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 #speaker { bottom: .44rem; font-size: .8rem; }
 #speaker .glyph { margin: 0 auto; }
