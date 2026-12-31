@@ -17,7 +17,8 @@ FILE_TYPES = {*PICTURE_TYPES, *computer.ICON_FILES}      # what the helper reads
 MAX_PICTURE = 200 * 1024
 # the drawings made for app tiles, in the order the settings page and docs/CONFIGURATION.md show them
 TILE_GLYPHS = ("message chat mail globe terminal code notes calendar tasks music photos folder pen book sliders cloud chart camera home "
-               "heart pin bag game feather bolt rocket timer server keyboard undo redo save copy cut join").split()
+               "heart pin bag game feather bolt rocket timer server keyboard undo redo save copy cut join "
+               "search box bug command sidebar panel windows snapleft snapright newtab nexttab align jump stop").split()
 USUAL_GLYPHS = {"path": "folder", "run": "bolt", "shortcut": "bolt", "keys": "keyboard"}      # for what has no icon of its own
 
 

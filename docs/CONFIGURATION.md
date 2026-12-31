@@ -126,7 +126,7 @@ Put a picture with the shortcut's name into `~/.config/dekko/icons`, such as `Gi
 
 macOSicons is a good place to look, above all for sites: thousands of icons in the shape macOS uses, made by its community. They belong to the people who made them and are [free for personal use](https://macosicons.com/terms). That is why Dekko does not ship any or fetch them for you, and why you should ask the maker before you publish pictures or a copy of your deck with them. Dekko has nothing to do with macOSicons.
 
-**Drawings:** `message` `chat` `mail` `globe` `terminal` `code` `branch` `notes` `calendar` `tasks` `music` `photos` `folder` `pen` `book` `sliders` `cloud` `chart` `camera` `home` `heart` `pin` `bag` `game` `feather` `bolt` `rocket` `timer` `server` `keyboard` `undo` `redo` `save` `copy` `cut` `join`
+**Drawings:** `message` `chat` `mail` `globe` `terminal` `code` `branch` `notes` `calendar` `tasks` `music` `photos` `folder` `pen` `book` `sliders` `cloud` `chart` `camera` `home` `heart` `pin` `bag` `game` `feather` `bolt` `rocket` `timer` `server` `keyboard` `undo` `redo` `save` `copy` `cut` `join` `search` `box` `bug` `command` `sidebar` `panel` `windows` `snapleft` `snapright` `newtab` `nexttab` `align` `jump` `stop`
 
 The drawings of the pages themselves work too: `speaker` `muted` `moon` `capture` `record` `lock` `screens` `power` `laptop` `headphones` `monitor` `star` `inbox` `check` `down` `arrow` `repeat` `flag` `today` `sun` `sofa` `nextweek` `nodate` `done` `open` `refresh` `cross` `play` `pause` `previous` `next` `lyrics` `bell` `spark` `video` `clock` `alert`
 
