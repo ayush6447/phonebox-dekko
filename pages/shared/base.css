@@ -20,7 +20,7 @@
   --raised: #2c2c2e;
   --pressed: #3a3a3c;
   --strong: #48484a;
-  --popup: #0b0b0c;
+  --pane: #1c1c1f;       /* what lies on top of a page */
   --fill: rgba(255, 255, 255, .14);
   --line: rgba(84, 84, 88, .55);
 

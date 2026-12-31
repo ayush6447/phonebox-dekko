@@ -4,6 +4,7 @@
 
 - **A font that comes with Dekko:** `"font": "Dekko"` is Anek. Nothing is loaded from Google for it
 - **A page for the limits of each AI account:** `agents.quotaPages`, such as `["Claude", "Antigravity"]`, with tabs to change between them. Nothing turns over by itself
+- **Popups come from the upper edge,** where they cover no shortcut for long, with the mark of the agent they are about, and more smoothly on a slow phone
 
 ## 1.30.0 (2026-12-31)
 

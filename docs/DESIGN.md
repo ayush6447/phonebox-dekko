@@ -17,7 +17,7 @@ Dekko sits at the edge of your view while you work on something else. That decid
 |---|---|---|---|
 | `--gap` | .3 | 11 | Between cards and around them. The same everywhere, so the cards read as one grid |
 | `--radius` | .46 | 17 | Cards |
-| Popup | .62 | 22 | Half its height, so it is a pill |
+| Popup | .42 | 15 | As round as what it has in it |
 | Icon corner | 22.5 % | | The usual shape of an app icon |
 | Icon | up to 2 | 72 | A fifth of the height, or less when a row is full |
 | Buttons for a thumb | 1.2 and more | 43 | The smallest thing that does something on its own |
@@ -71,7 +71,7 @@ Accents each keep one meaning: green for go, on and joined; red for overdue, rec
 | `--glide` | `cubic-bezier(.2, .9, .25, 1)` | Things that stop where they should: layers, layouts |
 | `--spring` | `cubic-bezier(.2, .9, .25, 1.2)` | Small things that may go a little too far: icons, dots, ticks |
 | Layer comes to rest | 220 ms + 200 ms × the way left | A long way takes longer, so the speed feels the same |
-| Popup | 550 ms | Rises, then opens to its words after 360 ms |
+| Popup | 460 ms | Comes down from the upper edge |
 | Lyrics | 700 ms | Slow on purpose: a line should arrive, not jump |
 
 Only `transform` and `opacity` move on pages. There is no live blur and no mask, because an old phone drops frames on both; far lyrics fade by a fixed opacity per line instead. The bars of the island move in steps, all five at once, eight times a second and less often once nobody has touched the phone for half a minute. Gliding, they took ten times the power of the rest of the page: what costs is each time the phone draws. On a page nobody sees they stand still. Three small boxes do change size: the volume line under a finger, a popup as it opens, and the room above a list pulled down.
