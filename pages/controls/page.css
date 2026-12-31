@@ -1,5 +1,4 @@
 #controls { height: 100%; display: grid; grid-template-columns: 2.4rem 7.5rem 1fr; gap: var(--gap); padding: var(--gap); }
-#controls .card { border-radius: .6rem; }
 
 /* volume: the whole card is the slider. Text turns dark where the white level is behind it. */
 #volume { touch-action: pan-x; transition: transform .25s var(--glide), opacity .3s; }
@@ -18,7 +17,7 @@
 #sound { padding: .34rem .22rem 0; display: flex; flex-direction: column; }
 #sound h2 { padding: 0 .2rem .12rem; font-size: .3rem; font-weight: 600; color: var(--text-2); }
 #outputs { flex: 1; min-height: 0; padding-bottom: .2rem; }
-.output { display: flex; align-items: center; height: 1.14rem; padding: 0 .2rem; border-radius: .34rem; transition: background .2s; }
+.output { display: flex; align-items: center; height: 1.22rem; padding: 0 .2rem; border-radius: .34rem; transition: background .2s; }
 .output.down { background: var(--raised); }
 .output .round { width: .84rem; height: .84rem; font-size: .48rem; }
 .output .clip { flex: 1; margin: 0 .2rem; font-size: .36rem; font-weight: 500; }
@@ -37,7 +36,7 @@
 .ring circle:last-child { stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 100; transition: stroke .3s; }
 .ring.glide circle:last-child { transition: stroke-dashoffset .8s var(--glide), stroke .3s; }
 .ring b { position: absolute; left: 0; right: 0; top: 0; line-height: 1.6rem; font-size: .42rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.ring span { display: block; margin-top: .1rem; font-size: .27rem; font-weight: 500; color: var(--text-2); }
+.ring span { display: block; margin-top: .1rem; font-size: .31rem; font-weight: 500; color: var(--text-2); }
 #network { display: flex; justify-content: space-around; font-size: .31rem; font-variant-numeric: tabular-nums; }
 #network i { margin-right: .08rem; font-style: normal; font-weight: 600; color: var(--text-3); }
 #network b { font-weight: 600; color: rgba(var(--ink), .8); }
@@ -47,11 +46,16 @@
 .button { display: flex; flex-direction: column; justify-content: space-between; padding: .34rem; transition: transform .2s var(--glide), background .25s; }
 .button.down { transform: scale(.95); background: var(--pressed); }
 .button h2 { font-size: .36rem; font-weight: 600; line-height: 1.15; }
-.button p { margin-top: .05rem; font-size: .28rem; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.button p { margin-top: .05rem; font-size: .32rem; font-weight: 500; color: var(--text-2); white-space: nowrap; }
 .button.on .round { background: var(--tint, var(--blue)); color: #fff; }
 .button.ask { background: var(--red); color: #fff; }
 .button.ask p { color: #fff; }
 .button[hidden] { display: none; }
+/* five of them: the first is twice as wide, so that none is missing. It is also clear of the island */
+@media (orientation: landscape) {
+  #buttons.five .button:first-child { grid-column: span 2; flex-direction: row; align-items: center; justify-content: flex-start; }
+  #buttons.five .button:first-child .round { margin-right: .3rem; }
+}
 #record.on .glyph { animation: recording 1.2s ease-in-out infinite alternate; }
 @keyframes recording { to { opacity: .35; } }
 

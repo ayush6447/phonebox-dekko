@@ -17,7 +17,7 @@ function themeValues(theme) {
   const back = channels(theme.background), ink = channels(theme.foreground);
   const shade = (share) => rgb(mix(back, ink, share));
   return Object.assign(values, {
-    '--ink': ink.join(', '), '--text': rgb(ink), '--text-2': 'rgba(' + ink + ', .68)', '--text-3': 'rgba(' + ink + ', .48)',
+    '--ink': ink.join(', '), '--text': rgb(ink), '--text-2': 'rgba(' + ink + ', .78)', '--text-3': 'rgba(' + ink + ', .64)',
     '--bg': rgb(back), '--card': shade(.08), '--card-clear': 'rgba(' + mix(back, ink, .08) + ', 0)',
     '--raised': shade(.14), '--pressed': shade(.21), '--strong': shade(.28), '--pane': rgb(mix(back, ink, .1)),
     '--fill': 'rgba(' + ink + ', .13)', '--line': 'rgba(' + ink + ', .16)',
@@ -26,6 +26,7 @@ function themeValues(theme) {
 
 // ---- the desktop's wallpaper, dimmed, behind the page. The computer pushes it, so what is on the phone is what is on the desk
 
+const PALE = .78;      // --text-2
 const CARD = .64;      // how much of a card is the card; the rest is the picture behind it
 const black = { background: '#000000', foreground: '#ffffff' };
 
@@ -49,10 +50,10 @@ function strengthFor(spots, theme, most) {
   const back = channels(theme.background), ink = channels(theme.foreground), card = mix(back, ink, .08);
   const bright = (spot) => glare(mix(back, spot, .5)), way = glare(ink) > glare(back) ? -1 : 1;
   const worst = [...spots].sort((a, b) => way * (bright(a) - bright(b)))[Math.floor(spots.length * .02)];
-  const bare = Math.min(4.6, contrast(ink, back) * .9), pale = Math.min(4.6, contrast(mix(card, ink, .68), card) * .9);
+  const bare = Math.min(4.6, contrast(ink, back) * .9), pale = Math.min(4.6, contrast(mix(card, ink, PALE), card) * .9);
   for (let strength = most; strength > .14; strength -= .02) {
     const behind = mix(back, worst, strength), through = mix(behind, card, CARD);
-    if (contrast(ink, behind) >= bare && contrast(mix(through, ink, .68), through) >= pale) return strength;
+    if (contrast(ink, behind) >= bare && contrast(mix(through, ink, PALE), through) >= pale) return strength;
   }
   return .14;
 }
