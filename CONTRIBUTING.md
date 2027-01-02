@@ -26,7 +26,8 @@ The tests never touch a real PhoneBox, Todoist or phone: they bring their own. T
 - **The phone sends ids and numbers**, never commands, paths or links.
 - **Nothing changes by itself.** Dekko shows what is new and asks ([docs/UPDATING.md](docs/UPDATING.md)).
 - **A new outside request** is off by default and gets a line in [docs/PRIVACY.md](docs/PRIVACY.md).
-- **Design** has [reasons](docs/DESIGN.md). Good ones can change it.
+- **Design** has [reasons](docs/DESIGN.md). Good ones can change it, but what everybody sees is talked about first: open an issue before you build it.
+- **A look of your own** is welcome as [one file that people add themselves](docs/LOOKS.md). It changes nothing for anybody else.
 
 ## Add your phone
 

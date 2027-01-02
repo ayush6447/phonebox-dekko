@@ -31,7 +31,7 @@ def grid(**item):
     return {"shortcuts": {"grid": [{"name": "A", **item}]}}
 
 
-GOOD = (deck(), CONFIG, deck(**{"$schema": "x", "$comment": "x"}), deck(theme={"background": "#000000", "foreground": "#FFFFFF", "red": "#ff0000"}), deck(theme="nord"), deck(wallpaper="phonebox"), deck(wallpaper="glass"), deck(wallpaper=True), deck(font="Inter"), deck(font=None),
+GOOD = (deck(), CONFIG, deck(**{"$schema": "x", "$comment": "x"}), deck(theme={"background": "#000000", "foreground": "#FFFFFF", "red": "#ff0000"}), deck(theme="nord"), deck(wallpaper="phonebox"), deck(wallpaper=True), deck(font="Inter"), deck(font=None),
         deck(clock="24h", locale="de", weekStarts="sunday"), deck(standby={"whenAway": 0, "darkAfter": 600, "quotes": [["a", "b"]]}), deck(standby={"quotes": []}), deck(updates={"check": True}),
         deck(music={"coverSearch": "US"}), deck(tablet={"beside": "none"}), deck(tasks={"enabled": True, "from": "notes", "notes": "~/todo.txt"}), deck(meetings={"links": [{"name": "H", "host": "h.example.com"}]}),
         deck(meetings={"calendars": [{"name": "Work", "include": ["Team"]}]}), deck(controls={"screenshot": "shottr://grab/area", "hideOutputs": ["HDMI"]}), grid(url="http://localhost:3000", match="x", browser="y"),

@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from . import config, icons, pages, settings
+from . import config, icons, look, pages, settings
 from .computer import computer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,23 +27,20 @@ def build(out=None, file=None):
 
 
 def render_own(chosen, pictures, behind=None, folder=config.CONFIG_DIR):
-    """Somebody's own settings, in the colours and before the wallpaper their desktop has right now, or before the pictures of their PhoneBox (`behind`)."""
-    picture = icons.background(folder) if chosen["wallpaper"] == "glass" else None
+    """Somebody's own settings, in the colours and before the wallpaper their desktop has right now, or before the pictures of their PhoneBox (`behind`). In `folder` may be a look of their own."""
+    mine = look.read(folder)
     if chosen["theme"] != "desktop":
-        return render(chosen, pictures, behind=behind, picture=picture)
-    return render({**chosen, "theme": computer.colours() or "dekko"}, pictures, behind=behind, picture=picture, wallpaper=computer.wallpaper() if chosen["wallpaper"] is True else None)
+        return render(chosen, pictures, behind=behind, mine=mine)
+    return render({**chosen, "theme": computer.colours() or "dekko"}, pictures, behind=behind, mine=mine, wallpaper=computer.wallpaper() if chosen["wallpaper"] is True else None)
 
 
-def render(chosen, pictures, songs=(), wallpaper=None, behind=None, picture=None):
+def render(chosen, pictures, songs=(), wallpaper=None, behind=None, mine=""):
     """The whole demo as one HTML text, with these settings and icons. The settings page shows it as its preview."""
     roboto = "data:font/woff2;base64," + base64.b64encode((DEMO_DIR / "roboto.woff2").read_bytes()).decode()
     font_face = '@font-face { font-family: "Dekko Demo"; font-weight: 100 900; src: url(dekko:font) format("woff2"); }\n'      # panel.js puts it in
-    family = '"Dekko Demo", sans-serif'
-    if chosen["font"] == pages.BUNDLED_FONT:
-        roboto, font_face, family = pages.bundled_data(), pages.bundled_face("dekko:font"), "Anek, " + pages.SYSTEM_FONT
     covers = {path.stem: icons.data_uri(path) for path in (DEMO_DIR / "covers").iterdir()}
     inside = source("inside.js").replace("__LINES__", pages.script_json({song["title"]: song["lines"] for song in songs if song.get("lines")}))
-    built = pages.build_pages(chosen, pictures, font=(font_face, family), head=f"<script>\n{inside}</script>\n", behind=settings.behind(chosen, {"display": {"theme": (behind or {}).get("theme")}}), picture=picture)
+    built = pages.build_pages(chosen, pictures, font=(font_face, '"Dekko Demo", sans-serif'), head=f"<script>\n{inside}</script>\n", behind=settings.behind(chosen, {"display": {"theme": (behind or {}).get("theme")}}), look=mine)
     commands = pages.script_json([item["id"] for item in config.tiles(chosen) if "run" in item or "shortcut" in item])
     presses = pages.script_json([item["id"] for item in config.tiles(chosen) if "keys" in item])
     names = [page["id"].removeprefix(settings.PREFIX) for page in settings.wanted(chosen, built)["pages"]]

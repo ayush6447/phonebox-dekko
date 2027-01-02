@@ -47,6 +47,8 @@ Yours is missing? [Say how it went](https://github.com/Aryan-Techie/phonebox-dek
 
 ## Tried by hand
 
+A look of somebody's own, and the look Glass. In the browser with Dekko's own colours, a dark and a light theme: every page, and how easy the words are to read on it. Not on a real phone.
+
 Version 1.33.0, the day a week starts with. In the browser with the days of America, Britain and Brazil, on the phone's page, in the twelve weeks and the year of the stopwatch, and in the clock from a file, there in Safari's engine too. Which country starts when comes from Unicode's tables. Not on a real phone.
 
 Version 1.33.0, the first page on a fresh Fedora 45 with KDE: eight apps of its own with their icons, where 1.32.0 had found four.

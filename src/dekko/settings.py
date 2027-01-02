@@ -8,7 +8,7 @@ from copy import deepcopy
 from . import keys
 from .computer import computer
 from .config import TIMED_MAX, tiles
-from .pages import MORE, QUOTA, account_id
+from .pages import MORE
 
 PREFIX = "dekko-"
 
@@ -43,7 +43,6 @@ def wanted(config, pages):
         titles[name] = title
         if name == "shortcuts":      # its other pages come right after it
             titles.update({MORE + page["id"]: (page["name"], title[1]) for page in config["shortcuts"]["more"]})
-    titles.update({QUOTA + account_id(name): (f"{name} limits", "✳️") for name in config["agents"]["quotaPages"]})
     return {
         "pages": [_page(name, title, pages[name]) for name, title in titles.items() if name in pages],
         "shortcuts": list(_shortcuts(config)),

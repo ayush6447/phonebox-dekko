@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, config, dashboard, demo, icons, installer, pair, phonebox, updates
+from . import __version__, config, dashboard, demo, icons, installer, look, pair, phonebox, updates
 from .computer import computer
 
 
@@ -79,6 +79,7 @@ def run(options):
     elif options.command == "check":
         chosen = config.load(options.file or config.CONFIG_FILE)
         icons.check_glyphs(chosen)
+        look.read(Path(options.file).parent if options.file else config.CONFIG_DIR)
         print(f"{installer.tilde(Path(options.file).resolve() if options.file else config.CONFIG_FILE)} is fine: "
               f"{len(chosen['shortcuts']['grid'])} in the grid, {len(chosen['shortcuts']['dock'])} in the dock"
               + (f", and {len(chosen['shortcuts']['more'])} more page{'s' * (len(chosen['shortcuts']['more']) > 1)}." if chosen["shortcuts"]["more"] else "."))

@@ -6,8 +6,6 @@ const island = (() => {
   const node = el('div', { id: 'island', class: 'hang' }), parts = [];
   document.body.append(node);
   let before = '', tell = () => {};
-  /** Tabs may be under it: only where there are many, or little room (agents/page.js). */
-  const reaches = () => { const tabs = document.querySelectorAll('.tab'); return tabs.length > 0 && tabs[tabs.length - 1].getBoundingClientRect().right > innerWidth / 2 - 50; };
   return {
     /** `place`: where it stands, counted from the left. */
     add(part, place) { part.style.order = place; parts[place] = part; node.append(part); },
@@ -16,7 +14,7 @@ const island = (() => {
     /** A part calls this once it has changed. What was in it last stays in it while it goes. */
     arrange() {
       const shown = parts.filter((part) => part.classList.contains('show')), open = [...shown].reverse().find((part) => part.classList.contains('open'));      // the light goes first, then the time
-      document.body.classList.toggle('room', shown.some(({ id }) => id === 'song') && (['stopwatch', 'tasks', 'agents'].includes(PAGE) || reaches()));      // their headings are where it hangs
+      document.body.classList.toggle('room', shown.some(({ id }) => id === 'song') && ['stopwatch', 'tasks', 'agents'].includes(PAGE));      // their headings are where it hangs
       if (node.classList.contains('show') !== shown.length > 0) tell(shown.length > 0);
       if (!shown.length) return node.classList.remove('show');
       parts.forEach((part) => {

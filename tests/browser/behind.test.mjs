@@ -1,7 +1,8 @@
-// PhoneBox's own picture behind the pages: "wallpaper": "phonebox".
+// PhoneBox's own picture behind the pages: "wallpaper": "phonebox". And a look of somebody's own, with the one that comes along.
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDemo, openBrowser, until, withDeck } from './deck.mjs';
+import { readFileSync } from 'node:fs';
+import { ROOT, buildDemo, openBrowser, until, withDeck } from './deck.mjs';
 
 const THEMES = { 'Dekko\'s own': false, dark: { background: '#1a1b26', foreground: '#c0caf5' }, light: { background: '#eff1f5', foreground: '#4c4f69' } };
 const PICTURES = { white: ['#ffffff'], black: ['#000000'], 'of many colours': ['#ffffff', '#000000', '#ff2020', '#20ff20', '#2020ff'] };
@@ -23,7 +24,7 @@ const push = async (deck, key, value) => { await deck.tab.evaluate(([name, data]
 /** The colours at these points of the screen, once everything in these frames that is not a background is out of sight. */
 async function dots(deck, frames, points, { cards = false } = {}) {
   for (const frame of frames) {
-    await frame.addStyleTag({ content: `body *:not(iframe) { visibility: hidden !important; } #beside, #backdrop { visibility: visible !important; } ${cards ? '.card, #dock { visibility: visible !important; } .card *, #dock * { visibility: hidden !important; }' : ''}` });
+    await frame.addStyleTag({ content: `body *:not(iframe) { visibility: hidden !important; } #beside, #backdrop, #wall { visibility: visible !important; } ${cards ? '.card, #dock { visibility: visible !important; } .card *, #dock * { visibility: hidden !important; }' : ''}` });
   }
   await deck.wait(100);
   const shot = (await deck.tab.screenshot()).toString('base64');
@@ -182,25 +183,26 @@ for (const [phoneBox, edit, shade] of [['', undefined, undefined], [' with its t
   });
 }
 
-describe('Soft colours and glass', { concurrency: 2 }, () => {
+describe('The look Glass', { concurrency: 2 }, () => {
   let browser;
-  before(async () => { await buildDemo('glass', { wallpaper: 'glass', theme: 'dekko' }); browser = await openBrowser(); });
+  before(async () => { await buildDemo('glass', { theme: 'dekko' }, undefined, readFileSync(ROOT + 'examples/looks/glass.css', 'utf8')); browser = await openBrowser(); });
   after(() => browser.close());
 
   for (const [name, theme] of Object.entries(THEMES)) {
-    it(`leave every word easy to read: ${name}`, () => withDeck(browser, { page: 'shortcuts' }, async (deck) => {
+    it(`leaves every word easy to read: ${name}`, () => withDeck(browser, { page: 'shortcuts' }, async (deck) => {
       const page = await deck.frame('shortcuts'), dock = await boxOf(page, '#dock'), grid = await boxOf(page, '#grid');
       await push(deck, 'theme', theme);
       const [text, pale] = [await inkOf(page, '--text'), await inkOf(page, '--text-2')], paper = theme ? theme.background.match(/[0-9a-f]{2}/g).map((part) => parseInt(part, 16)) : [0, 0, 0];
-      const bare = least(text, await dots(deck, [page], spread(grid))), covered = least(pale, await dots(deck, [page], spread([dock[0] + 30, dock[1] + 8, dock[2] - 60, dock[3] - 16]), { cards: true }));
+      const under = await dots(deck, [page], spread(grid)), bare = least(text, under), covered = least(pale, await dots(deck, [page], spread([dock[0] + 30, dock[1] + 8, dock[2] - 60, dock[3] - 16]), { cards: true }));
+      assert.ok(new Set(under.map(String)).size > 20, 'the colours are there');
       assert.ok(bare >= enough(least(text, [paper])), `${bare.toFixed(2)} on the page`);
       assert.ok(covered >= enough(least(pale, [mix(paper, text.rgb, .08)])), `${covered.toFixed(2)} on glass`);
     }));
   }
 
-  it('are behind Controls and Standby too, and not behind Music', () => withDeck(browser, { page: 'shortcuts' }, async (deck) => {
-    const is = async (name) => (await deck.frame(name)).evaluate(() => [document.documentElement.classList.contains('glass'), !!document.querySelector('#wall i.on')]);
+  it('is on Controls and Standby too, and not on Music', () => withDeck(browser, { page: 'shortcuts' }, async (deck) => {
+    const is = async (name) => (await deck.frame(name)).evaluate(() => [!!document.getElementById('look'), !!document.querySelector('#wall') && getComputedStyle(document.querySelector('#wall')).backgroundImage.includes('radial')]);
     for (const name of ['shortcuts', 'controls', 'standby']) assert.deepEqual(await is(name), [true, true], name);
-    assert.deepEqual(await is('music'), [false, false]);
+    assert.deepEqual(await is('music'), [true, false], 'that one has the cover behind it');
   }));
 });

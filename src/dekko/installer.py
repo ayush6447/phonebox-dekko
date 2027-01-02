@@ -12,7 +12,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import __version__, config, icons, pages, phonebox, settings
+from . import __version__, config, icons, look, pages, phonebox, settings
 from .common import CONFIG_DIR, ME, ROOT, SHARE, TOKEN_FILE, InstallError, UntestedPhoneBox, copy_file, remove_folder, tilde, write_private
 from .computer import computer
 
@@ -46,10 +46,13 @@ def install(recommended=False, untested=False, dry_run=False, say=print):
         say("Building the Mac tools" + ("" if computer.PROGRAM.exists() else " (the first time takes a minute)"))
     helper = computer.build_tools(chosen, dry_run)
     pictures = icons.pictures(chosen, helper, say, config.ICONS_DIR)
+    mine = look.read()
+    if mine:
+        say(f"Your own look is on every page: {tilde(CONFIG_DIR / look.NAME)}. Without that file the pages look as Dekko does.")
 
     before, revision = box.settings()
     soon = settings.recommend(before)[0] if recommended else before
-    built = pages.build_pages(chosen, pictures, fahrenheit=settings.fahrenheit(before), behind=settings.behind(chosen, soon), picture=icons.background(config.CONFIG_DIR) if chosen["wallpaper"] == "glass" else None)
+    built = pages.build_pages(chosen, pictures, fahrenheit=settings.fahrenheit(before), behind=settings.behind(chosen, soon), look=mine)
     want = settings.wanted(chosen, built)
     after, grids = settings.keep_grids(settings.apply(before, want, state.get("items")), state.get("grids") or [])
     display_before = state.get("displayBefore") or {}

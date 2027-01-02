@@ -16,7 +16,7 @@ let beside = null, plays = false, heard = false, quiet = 0, sliding = 0;
 /** A quick finger to the side: the next page in this half, or the next page of all where the half has only one. */
 function turnBeside(step) {
   if (SIDES.length > 1) putBeside(SIDES[(SIDES.indexOf(beside) + step + SIDES.length) % SIDES.length], step);
-  else openPage(STEPS[(STEPS.indexOf(PAGE) + step + STEPS.length) % STEPS.length]);
+  else openPage(PAGES[(PAGES.indexOf(PAGE) + step + PAGES.length) % PAGES.length]);
 }
 
 function pageBeside(name) {

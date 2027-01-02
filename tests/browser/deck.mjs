@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFile, execFileSync } from 'node:child_process';
 import { chromium, webkit } from 'playwright-core';
+import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -18,15 +19,16 @@ const BROWSERS = [
 ].filter(Boolean);
 
 /** Builds the demo from the sources as they are now. Test files run side by side, so each builds its own. `changes`: settings that
- *  differ from the demo's own, one group at a time. `edit`: changes the finished file. The other tests go on meanwhile: a finger that
+ *  differ from the demo's own, one group at a time. `edit`: changes the finished file. `look`: a look of the user's own, as look.css beside the settings. The other tests go on meanwhile: a finger that
  *  stands still for it is no swipe. */
-export async function buildDemo(name, changes, edit) {
+export async function buildDemo(name, changes, edit, look) {
   const file = ROOT + `build/demo-${name}.html`;
-  const own = changes ? ['--config', ROOT + `build/demo-${name}.json`] : [];
+  const own = changes ? ['--config', ROOT + (look ? `build/look-${name}/config.json` : `build/demo-${name}.json`)] : [];
   if (changes) {
     const config = JSON.parse(readFileSync(ROOT + 'demo/config.json', 'utf8'));
     for (const [group, values] of Object.entries(changes)) config[group] = typeof values === 'object' ? { ...config[group], ...values } : values;
-    mkdirSync(ROOT + 'build', { recursive: true });
+    mkdirSync(dirname(own[1]), { recursive: true });
+    if (look) writeFileSync(dirname(own[1]) + '/look.css', look);
     writeFileSync(own[1], JSON.stringify(config));
   }
   const nobody = ROOT + 'build/nobody', { XDG_CONFIG_HOME, XDG_STATE_HOME, XDG_CACHE_HOME, XDG_CURRENT_DESKTOP, ...rest } = process.env;      // or the wallpaper of whoever runs the tests is behind the pages

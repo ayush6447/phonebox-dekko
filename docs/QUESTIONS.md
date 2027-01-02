@@ -14,7 +14,7 @@
 
 **Why does it build something on my Mac?** The helpers are about 1,000 lines of Swift. Building it where it runs means you can read what you run, and no unsigned download is involved. On Windows and Linux they are Python and nothing is built.
 
-**Can I change how it looks?** The pages are plain HTML, CSS and JavaScript in [`pages/`](../pages). [docs/DESIGN.md](DESIGN.md) explains the values and the reasons behind them, [docs/ARCHITECTURE.md](ARCHITECTURE.md) how the parts fit, and [docs/EXTENDING.md](EXTENDING.md) which files a new button or setting needs. [Examples](../examples) work as they are.
+**Can I change how it looks?** Yes, with [one file of your own](LOOKS.md), and there is a look of glass to begin with. The pages are plain HTML, CSS and JavaScript in [`pages/`](../pages). [docs/DESIGN.md](DESIGN.md) explains the values and the reasons behind them, [docs/ARCHITECTURE.md](ARCHITECTURE.md) how the parts fit, and [docs/EXTENDING.md](EXTENDING.md) which files a new button or setting needs. [Examples](../examples) work as they are.
 
 **Can a coding agent do it for me?** Yes. [AGENTS.md](../AGENTS.md) tells it where things are, how to try a deck without touching yours, and what it has to ask you first.
 
