@@ -3,6 +3,7 @@
 // to the one before it. With `turn` no page of ours was on screen, and PhoneBox itself turns to the right one.
 
 const PAGES = ['stopwatch', 'tasks', 'shortcuts', ...CONFIG.more, 'music', 'agents'].filter((name) => !['stopwatch', 'tasks', 'agents'].includes(name) || CONFIG[name]);
+const STEPS = [...PAGES, ...CONFIG.quotas];      // and those of the limits, for what goes on to the next page. The computer remembers only the first nine
 
 {
   // Pages cannot see each other, so the computer remembers where the phone is: the page before times ten plus the page on
@@ -19,19 +20,19 @@ const PAGES = ['stopwatch', 'tasks', 'shortcuts', ...CONFIG.more, 'music', 'agen
     trail = next;      // so that a second press right after this one knows it
     run('shown', next);
   }
-  const arrive = () => { if (used && (!hasTold || trail % 10 !== mine)) tellShown(mine); };
+  const arrive = () => { if (mine && used && (!hasTold || trail % 10 !== mine)) tellShown(mine); };
 
   onVisible((on) => {
     clearTimeout(looking);
     if (on) looking = setTimeout(arrive, 700);      // not the pages one only passes
-    else if (!document.hidden) looking = setTimeout(() => { if (used && trail % 10 === mine) tellShown(0); }, 1500);      // no other page of ours came
+    else if (!document.hidden) looking = setTimeout(() => { if (mine && used && trail % 10 === mine) tellShown(0); }, 1500);      // no other page of ours came
   });
 
   // PhoneBox keeps only the page on screen and its neighbours: this one goes, and may be the last that could say so.
-  addEventListener('pagehide', () => { if (used && !visible && trail % 10 === mine) tellShown(0); });
+  addEventListener('pagehide', () => { if (mine && used && !visible && trail % 10 === mine) tellShown(0); });
 
   // Loaded anew on a page that is not Dekko's: what the computer remembers is from before.
-  setTimeout(() => { if (used && !hasTold && !visible && !document.hidden && trail % 10 === mine) tellShown(0); }, 4000);
+  setTimeout(() => { if (mine && used && !hasTold && !visible && !document.hidden && trail % 10 === mine) tellShown(0); }, 4000);
 
   // PhoneBox asks the computer once a second, so quick presses come in together. All of them belong to the page that was on screen
   // at the first one: it knows where the phone is heading. Twice "next" is two pages. Twice the same name is once, pressed again
@@ -50,7 +51,7 @@ const PAGES = ['stopwatch', 'tasks', 'shortcuts', ...CONFIG.more, 'music', 'agen
 
   /** Where a key leads from a page: to the one beside it, to the one it names, or from this very page back to the one before. */
   function after(page, to) {
-    if (isStep(to)) return PAGES[(PAGES.indexOf(page) + (to === 'next' ? 1 : PAGES.length - 1)) % PAGES.length];
+    if (isStep(to)) return STEPS[(STEPS.indexOf(page) + (to === 'next' ? 1 : STEPS.length - 1)) % STEPS.length];
     if (to !== PAGE || page !== PAGE) return PAGES.includes(to) ? to : 'shortcuts';
     const before = PAGES[(trail % 10 === mine ? Math.floor(trail / 10) : trail % 10) - 1];
     return before && before !== PAGE ? before : 'shortcuts';      // where nobody knows it, to Shortcuts

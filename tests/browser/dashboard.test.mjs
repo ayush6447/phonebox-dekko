@@ -317,9 +317,9 @@ test('a new command is asked for, not refused, and the keyboard stays where it w
 test('behind the pages there is nothing, PhoneBox’s picture, or on Linux and Windows the desktop’s wallpaper', async () => {
   const pick = tab.getByLabel('Behind the pages'), linux = process.platform !== 'darwin', wallpaper = 'My desktop’s wallpaper';
   const now = () => pick.evaluate((node) => node.selectedOptions[0].textContent), offered = () => pick.locator('option').allInnerTexts();
-  assert.deepEqual([await now(), await offered()], linux ? [wallpaper, ['Nothing', 'PhoneBox’s picture', wallpaper]] : ['Nothing', ['Nothing', 'PhoneBox’s picture']]);
+  assert.deepEqual([await now(), await offered()], linux ? [wallpaper, ['Nothing', 'Soft colours and glass', 'PhoneBox’s picture', wallpaper]] : ['Nothing', ['Nothing', 'Soft colours and glass', 'PhoneBox’s picture']]);
   await tab.locator('.theme', { hasText: 'Nord' }).click();
-  assert.deepEqual([await now(), await offered()], ['Nothing', ['Nothing', 'PhoneBox’s picture']], 'the desktop’s own comes with the desktop’s colours');
+  assert.deepEqual([await now(), await offered()], ['Nothing', ['Nothing', 'Soft colours and glass', 'PhoneBox’s picture']], 'the desktop’s own comes with the desktop’s colours');
   await pick.selectOption({ label: 'PhoneBox’s picture' });
   await phone('shortcuts').locator('html.clear').waitFor();      // a preview that lets it through. It may be loading anew just now, so nothing is asked of it directly
   await apply();

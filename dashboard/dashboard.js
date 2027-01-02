@@ -483,11 +483,12 @@ function quotes() {
 /** What is behind the pages. PhoneBox's picture is chosen over there; this page only says whether there is one. */
 function behindPages(box = el('div', { id: 'behind' })) {
   const now = get('wallpaper'), { all, pages = [] } = state.behind || {}, has = all ? 'every page' : new Intl.ListFormat('en').format(pages);
-  const kinds = [[false, 'Nothing'], ['phonebox', 'PhoneBox’s picture'], ...(state.wallpapers && get('theme') === 'desktop' ? [[true, 'My desktop’s wallpaper']] : [])];
+  const kinds = [[false, 'Nothing'], ['glass', 'Soft colours and glass'], ['phonebox', 'PhoneBox’s picture'], ...(state.wallpapers && get('theme') === 'desktop' ? [[true, 'My desktop’s wallpaper']] : [])];
   const pick = el('select', { onchange: () => { set('wallpaper', kinds[pick.selectedIndex][0]); redraw(box, () => behindPages(box)); } }, ...kinds.map(([value, name]) => el('option', { selected: value === now }, name)));
   const hint = {
     'PhoneBox’s picture': () => el('span', {}, state.behind && !has ? 'It has none yet. Choose one in ' : 'You choose it in ', el('a', { href: get('phonebox') + '/#s/device/display', target: '_blank', rel: 'noreferrer' }, 'PhoneBox’s settings'),
       ': under Display (Wallpaper) for every page, or under Pages (Photo background) for one. How dark it is, you set there too. Music keeps its cover.'),
+    'Soft colours and glass': () => 'They keep still, so an old phone stays fast',
     'My desktop’s wallpaper': () => 'Dimmed, behind every page but Music',
     Nothing: () => has && `PhoneBox has a picture behind ${has}. Dekko covers it.`,
   };
@@ -547,6 +548,7 @@ function drawParts() {
         ...(get('agents.show') === 'limits' || state.computer === 'PC' ? [] : [branch()]),
         ...(get('agents.show') === 'limits' ? [] : [minutes('agents.clear', 'Finished sessions leave after', 'In minutes. They come back when they work again. 0 keeps them for as long as PhoneBox lists them.', 600)]),
         list('agents.hide', 'Leave out', 'Agents, accounts or limits by their names, with commas between them, such as Codex or Week')),
+      list('agents.quotaPages', 'Limits on pages of their own', 'Accounts, with commas between them, such as Claude, Antigravity. Each gets a page, with tabs to change between them'),
       ...asking()),
     section('Meetings',
       flick('meetings.enabled', 'Meetings', 'On Standby, with a popup before one starts. ' + (state.linux ? 'From the calendars in PhoneBox’s settings' : 'macOS asks for your calendars once'), drawParts),
@@ -585,7 +587,7 @@ function drawParts() {
       choice('weekStarts', 'A week starts on', [['auto', 'The day it does in my country'], ['monday', 'Monday'], ['sunday', 'Sunday'], ['saturday', 'Saturday']]),
       text('locale', 'Language and dates', 'A language tag, such as en-GB or de-DE. With pt-BR or zh-CN the words on the phone are Portuguese or Chinese too', { empty: 'en-GB' }),
       list('browsers', 'Browsers', (state.linux ? '“default”, or browsers by name. A Chromium one shows each website in a window of its own.' : 'Safari and Chromium browsers, by the name of the app.') + ' The first opens your websites.'),
-      text('font', 'Font', 'The name of a Google font. The phone then loads it from Google. Empty uses its own.', { placeholder: 'The phone’s own' }),
+      text('font', 'Font', 'Dekko is Anek, which comes with it. The name of a Google font makes the phone load that from Google. Empty uses the phone’s own.', { placeholder: 'The phone’s own' }),
       flick('updates.check', 'Look for new versions', 'When this page opens, once a day at most. Asks github.com, and says nothing about you. Nothing is fetched or changed by it.')),
     el('p', { class: 'hint' }, `All of this is in ${state.file}, which you can edit by hand as well.`)));
 }

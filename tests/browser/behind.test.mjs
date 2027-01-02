@@ -181,3 +181,26 @@ for (const [phoneBox, edit, shade] of [['', undefined, undefined], [' with its t
     }));
   });
 }
+
+describe('Soft colours and glass', { concurrency: 2 }, () => {
+  let browser;
+  before(async () => { await buildDemo('glass', { wallpaper: 'glass', theme: 'dekko' }); browser = await openBrowser(); });
+  after(() => browser.close());
+
+  for (const [name, theme] of Object.entries(THEMES)) {
+    it(`leave every word easy to read: ${name}`, () => withDeck(browser, { page: 'shortcuts' }, async (deck) => {
+      const page = await deck.frame('shortcuts'), dock = await boxOf(page, '#dock'), grid = await boxOf(page, '#grid');
+      await push(deck, 'theme', theme);
+      const [text, pale] = [await inkOf(page, '--text'), await inkOf(page, '--text-2')], paper = theme ? theme.background.match(/[0-9a-f]{2}/g).map((part) => parseInt(part, 16)) : [0, 0, 0];
+      const bare = least(text, await dots(deck, [page], spread(grid))), covered = least(pale, await dots(deck, [page], spread([dock[0] + 30, dock[1] + 8, dock[2] - 60, dock[3] - 16]), { cards: true }));
+      assert.ok(bare >= enough(least(text, [paper])), `${bare.toFixed(2)} on the page`);
+      assert.ok(covered >= enough(least(pale, [mix(paper, text.rgb, .08)])), `${covered.toFixed(2)} on glass`);
+    }));
+  }
+
+  it('are behind Controls and Standby too, and not behind Music', () => withDeck(browser, { page: 'shortcuts' }, async (deck) => {
+    const is = async (name) => (await deck.frame(name)).evaluate(() => [document.documentElement.classList.contains('glass'), !!document.querySelector('#wall i.on')]);
+    for (const name of ['shortcuts', 'controls', 'standby']) assert.deepEqual(await is(name), [true, true], name);
+    assert.deepEqual(await is('music'), [false, false]);
+  }));
+});

@@ -17,7 +17,7 @@ def build(out=None, file=None):
     out = Path(out or (ROOT / "build" if (ROOT / ".git").exists() else computer.CACHE) / "demo.html")
     if file:      # somebody's own settings, still on an invented computer
         chosen = config.load(file)
-        html = render_own(chosen, icons.pictures(chosen, folder=config.ICONS_DIR))
+        html = render_own(chosen, icons.pictures(chosen, folder=config.ICONS_DIR), folder=Path(file).parent)
     else:
         chosen = config.check(json.loads(source("config.json")))
         html = render(chosen, icons.pictures(chosen, folder=DEMO_DIR / "icons"))
@@ -26,20 +26,24 @@ def build(out=None, file=None):
     return out
 
 
-def render_own(chosen, pictures, behind=None):
+def render_own(chosen, pictures, behind=None, folder=config.CONFIG_DIR):
     """Somebody's own settings, in the colours and before the wallpaper their desktop has right now, or before the pictures of their PhoneBox (`behind`)."""
+    picture = icons.background(folder) if chosen["wallpaper"] == "glass" else None
     if chosen["theme"] != "desktop":
-        return render(chosen, pictures, behind=behind)
-    return render({**chosen, "theme": computer.colours() or "dekko"}, pictures, behind=behind, wallpaper=computer.wallpaper() if chosen["wallpaper"] is True else None)
+        return render(chosen, pictures, behind=behind, picture=picture)
+    return render({**chosen, "theme": computer.colours() or "dekko"}, pictures, behind=behind, picture=picture, wallpaper=computer.wallpaper() if chosen["wallpaper"] is True else None)
 
 
-def render(chosen, pictures, songs=(), wallpaper=None, behind=None):
+def render(chosen, pictures, songs=(), wallpaper=None, behind=None, picture=None):
     """The whole demo as one HTML text, with these settings and icons. The settings page shows it as its preview."""
     roboto = "data:font/woff2;base64," + base64.b64encode((DEMO_DIR / "roboto.woff2").read_bytes()).decode()
     font_face = '@font-face { font-family: "Dekko Demo"; font-weight: 100 900; src: url(dekko:font) format("woff2"); }\n'      # panel.js puts it in
+    family = '"Dekko Demo", sans-serif'
+    if chosen["font"] == pages.BUNDLED_FONT:
+        roboto, font_face, family = pages.bundled_data(), pages.bundled_face("dekko:font"), "Anek, " + pages.SYSTEM_FONT
     covers = {path.stem: icons.data_uri(path) for path in (DEMO_DIR / "covers").iterdir()}
     inside = source("inside.js").replace("__LINES__", pages.script_json({song["title"]: song["lines"] for song in songs if song.get("lines")}))
-    built = pages.build_pages(chosen, pictures, font=(font_face, '"Dekko Demo", sans-serif'), head=f"<script>\n{inside}</script>\n", behind=settings.behind(chosen, {"display": {"theme": (behind or {}).get("theme")}}))
+    built = pages.build_pages(chosen, pictures, font=(font_face, family), head=f"<script>\n{inside}</script>\n", behind=settings.behind(chosen, {"display": {"theme": (behind or {}).get("theme")}}), picture=picture)
     commands = pages.script_json([item["id"] for item in config.tiles(chosen) if "run" in item or "shortcut" in item])
     presses = pages.script_json([item["id"] for item in config.tiles(chosen) if "keys" in item])
     names = [page["id"].removeprefix(settings.PREFIX) for page in settings.wanted(chosen, built)["pages"]]

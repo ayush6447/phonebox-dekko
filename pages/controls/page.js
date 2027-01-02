@@ -144,6 +144,7 @@ pressable($('buttons'), '.button', {
 });
 
 for (const id of CONFIG.hiddenControls) $(id).hidden = true;
+$('buttons').classList.toggle('five', CONFIG.hiddenControls.length === 1 && !$('buttons').firstElementChild.hidden);
 
 onPush('dnd', (value) => {
   $('dnd').classList.toggle('on', !!value.on);
